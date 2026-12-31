@@ -65,7 +65,7 @@ fun CasesScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                     .horizontalScroll(rememberScrollState())
             ) {
                 FilterChip("ALL", tag == null) { tag = null }
-                Cases.tags.take(14).forEach { t ->
+                Cases.tags.forEach { t ->
                     Spacer(Modifier.width(7.dp))
                     FilterChip(t, tag == t) { tag = if (tag == t) null else t }
                 }
@@ -91,7 +91,7 @@ fun CasesScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                             color = Ink.Dim
                         )
                         Spacer(Modifier.weight(1f))
-                        Text("\u203A", style = MaterialTheme.typography.bodyLarge, color = Ink.Rule)
+                        Text("\u203A", style = MaterialTheme.typography.bodyLarge, color = Ink.Dim)
                     }
                     Spacer(Modifier.height(8.dp))
                     Text(
@@ -104,7 +104,8 @@ fun CasesScreen(onBack: () -> Unit, onOpen: (String) -> Unit) {
                         c.summary,
                         style = MaterialTheme.typography.bodySmall,
                         color = Ink.Mid,
-                        maxLines = 3
+                        maxLines = 3,
+                        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
                     )
                     Spacer(Modifier.height(12.dp))
                     Row(modifier = Modifier.horizontalScroll(rememberScrollState())) {
@@ -234,7 +235,7 @@ fun SearchField(value: String, placeholder: String, onChange: (String) -> Unit) 
                             Text(
                                 placeholder,
                                 style = MaterialTheme.typography.bodyMedium,
-                                color = Ink.Rule
+                                color = Ink.Dim
                             )
                         }
                         inner()
@@ -246,7 +247,9 @@ fun SearchField(value: String, placeholder: String, onChange: (String) -> Unit) 
                     "\u2715",
                     style = MaterialTheme.typography.bodyMedium,
                     color = Ink.Dim,
-                    modifier = Modifier.noRippleClickable { onChange("") }
+                    modifier = Modifier
+                        .noRippleClickable { onChange("") }
+                        .padding(12.dp)
                 )
             }
         }
@@ -261,7 +264,7 @@ private fun FilterChip(text: String, selected: Boolean, onClick: () -> Unit) {
             .background(if (selected) Ink.White else Ink.Panel)
             .border(1.dp, if (selected) Ink.White else Ink.Hairline, RoundedCornerShape(2.dp))
             .noRippleClickable(onClick = onClick)
-            .padding(horizontal = 11.dp, vertical = 7.dp)
+            .padding(horizontal = 11.dp, vertical = 12.dp)
     ) {
         Text(
             text.uppercase(),

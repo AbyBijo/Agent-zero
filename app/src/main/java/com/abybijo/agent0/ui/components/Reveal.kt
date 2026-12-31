@@ -166,7 +166,15 @@ fun ScrambleText(
             }
         }
     }
-    Text(text = rendered, style = style, color = color, modifier = modifier)
+    Text(
+        text = rendered,
+        style = style,
+        color = color,
+        modifier = modifier,
+        maxLines = 1,
+        softWrap = false,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+    )
 }
 
 /** Shared blinking-cursor clock. */
@@ -225,7 +233,9 @@ fun AsciiBar(
             }
         },
         style = MaterialTheme.typography.bodySmall,
-        modifier = modifier
+        modifier = modifier,
+        maxLines = 1,
+        softWrap = false
     )
 }
 

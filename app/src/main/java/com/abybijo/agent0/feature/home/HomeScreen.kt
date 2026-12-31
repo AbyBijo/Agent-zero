@@ -245,7 +245,7 @@ fun HomeScreen(
             QuickEntry("\u2630", "Chapters", "${Curriculum.chapters.size} tracks \u00B7 ${Curriculum.totalBriefs} briefs", Route.CHAPTERS),
             QuickEntry("\u2317", "Scenario Drills", "${Scenarios.all.size} branching decisions", Route.SCENARIO_LIST),
             QuickEntry("\u25C9", "Assessment", "Test recall under pressure", Route.QUIZ),
-            QuickEntry("\u2713", "Checklists", "Daily, weekly, travel, incident", Route.CHECKLISTS),
+            QuickEntry("\u2713", "Checklists", "Nine groups, daily to incident", Route.CHECKLISTS),
             QuickEntry("\u25D4", "Self-Diagnostic", "Score your current posture", Route.DIAGNOSTIC),
             QuickEntry("\u26A0", "Case Archive", "${Cases.all.size} documented failures", Route.CASES),
             QuickEntry("\u25F1", "Resources", "${Resources.all.size} vetted references", Route.RESOURCES)
@@ -316,7 +316,7 @@ private fun QuickRow(entry: QuickEntry, onClick: () -> Unit) {
                     overflow = TextOverflow.Ellipsis
                 )
             }
-            Text("\u203A", style = MaterialTheme.typography.headlineSmall, color = Ink.Rule)
+            Text("\u203A", style = MaterialTheme.typography.headlineSmall, color = Ink.Dim)
         }
         SolidRule(color = Ink.Hairline)
     }
@@ -327,6 +327,6 @@ private fun MiniStat(label: String, value: String, modifier: Modifier = Modifier
     Column(modifier = modifier) {
         Text(label.uppercase(), style = MaterialTheme.typography.labelSmall, color = Ink.Dim)
         Spacer(Modifier.height(5.dp))
-        Text(value, style = MaterialTheme.typography.titleMedium, color = Ink.White)
+        Text(value, style = MaterialTheme.typography.titleMedium, color = Ink.White, maxLines = 1, softWrap = false)
     }
 }

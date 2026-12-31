@@ -14,8 +14,8 @@ android {
         applicationId = "com.abybijo.agent0"
         minSdk = 24
         targetSdk = 36
-        versionCode = 4
-        versionName = "2.0.1"
+        versionCode = 5
+        versionName = "2.1.0"
         vectorDrawables { useSupportLibrary = true }
     }
 
@@ -89,6 +89,16 @@ android {
     }
     buildFeatures {
         compose = true
+    }
+    // v2.1.0: per-ABI APKs plus universal, each uploaded as its own
+    // CI artifact so users download only their phone's build.
+    splits {
+        abi {
+            isEnable = true
+            reset()
+            include("arm64-v8a", "armeabi-v7a", "x86_64")
+            isUniversalApk = true
+        }
     }
     packaging {
         resources { excludes += "/META-INF/{AL2.0,LGPL2.1}" }

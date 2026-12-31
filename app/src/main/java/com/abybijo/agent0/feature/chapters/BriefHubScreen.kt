@@ -79,8 +79,9 @@ fun BriefHubScreen(
     val key = "$chapterId/$briefId"
     val complete = key in progress.completedBriefs
 
+    var linkError by remember { mutableStateOf<String?>(null) }
     val openUrl: (String) -> Unit = { url ->
-        runCatching {
+        val result = runCatching {
             context.startActivity(
                 Intent.createChooser(
                     Intent(Intent.ACTION_VIEW, Uri.parse(url)),
@@ -88,6 +89,8 @@ fun BriefHubScreen(
                 )
             )
         }
+        linkError = if (result.isSuccess) null
+        else "No app on this device could open that link: $url"
     }
 
     val questions = remember(key) { QuizBank.all.filter { it.briefKey == key } }
@@ -103,6 +106,16 @@ fun BriefHubScreen(
         eyebrow = "${chapter.code} \u00B7 ${brief.title}",
         onBack = onBack
     ) {
+        if (linkError != null) {
+            item {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    linkError!!,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Ink.Warning
+                )
+            }
+        }
         if (!complete) {
             item {
                 Spacer(Modifier.height(14.dp))
@@ -116,7 +129,7 @@ fun BriefHubScreen(
                     )
                 }
                 Spacer(Modifier.height(20.dp))
-                GhostButton(text = "Back to brief", leading = "\u2190", onClick = onBack)
+                GhostButton(text = "Back to chapter", leading = "\u2190", onClick = onBack)
             }
             return@Agent0Screen
         }

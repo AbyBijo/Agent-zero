@@ -29,6 +29,9 @@ import com.abybijo.agent0.Progress
 import com.abybijo.agent0.data.Curriculum
 import com.abybijo.agent0.nav.Route
 import com.abybijo.agent0.ui.components.Agent0Screen
+import com.abybijo.agent0.ui.components.AvatarPicker
+import com.abybijo.agent0.ui.components.OrigamiAvatar
+import com.abybijo.agent0.ui.components.OrigamiAvatars
 import com.abybijo.agent0.ui.components.AsciiBar
 import com.abybijo.agent0.ui.components.Eyebrow
 import com.abybijo.agent0.ui.components.GhostButton
@@ -39,19 +42,6 @@ import com.abybijo.agent0.ui.components.StatRow
 import com.abybijo.agent0.ui.components.Tag
 import com.abybijo.agent0.ui.components.noRippleClickable
 import com.abybijo.agent0.ui.theme.Ink
-
-/** Inbuilt avatars only — glyphs, no photo, camera, or gallery access. */
-object Avatars {
-    val options: List<Pair<String, String>> = listOf(
-        "sigil" to "\u25CE",
-        "penguin" to "\uD83D\uDC27",
-        "diamond" to "\u25C6",
-        "hex" to "\u2B22",
-        "star" to "\u2605"
-    )
-    fun glyphFor(id: String): String =
-        options.firstOrNull { it.first == id }?.second ?: "\u25CE"
-}
 
 /**
  * v2.0 Profile page (SRS §8). Replaces About as a top-level page.
@@ -74,6 +64,7 @@ fun ProfileScreen(
     onTakeFinalExam: () -> Unit = {},
     onOpenCertificate: () -> Unit = {}
 ) {
+    var confirmDeleteNoteKey by remember { mutableStateOf<String?>(null) }
     var nameDraft by remember { mutableStateOf(progress.userName) }
     var ageDraft by remember { mutableStateOf(progress.userAge?.toString() ?: "") }
     val ageValue = ageDraft.toIntOrNull()?.takeIf { it in 1..120 }
@@ -88,7 +79,7 @@ fun ProfileScreen(
                 color = Ink.Soft,
                 modifier = Modifier
                     .noRippleClickable { onNavigate(Route.SETTINGS) }
-                    .padding(6.dp)
+                    .padding(14.dp)
             )
         }
     ) {
@@ -98,10 +89,11 @@ fun ProfileScreen(
             RevealIn {
                 Panel {
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        Text(
-                            Avatars.glyphFor(progress.avatarId),
-                            style = MaterialTheme.typography.displayLarge,
-                            color = Ink.White
+                        OrigamiAvatar(
+                            avatarId = progress.avatarId,
+                            size = 84.dp,
+                            contentDescription = OrigamiAvatars
+                                .byId(progress.avatarId).name + " avatar"
                         )
                         Spacer(Modifier.width(16.dp))
                         Column(Modifier.weight(1f)) {
@@ -133,11 +125,22 @@ fun ProfileScreen(
                     AsciiBar(progress.briefFraction, slots = 24)
                     Spacer(Modifier.height(12.dp))
                     if (!progress.lastPosition.isBlank()) {
-                        Text(
-                            "Continue where you left off \u00B7 ${progress.lastPosition}",
-                            style = MaterialTheme.typography.bodySmall,
-                            color = Ink.Dim
-                        )
+                        val lp = progress.lastPosition.split("/")
+                        val lpBrief = if (lp.size == 2) {
+                            Curriculum.brief(lp[0], lp[1])
+                        } else null
+                        if (lpBrief != null) {
+                            Text(
+                                "Continue where you left off \u00B7 ${lpBrief.title} \u203A",
+                                style = MaterialTheme.typography.bodySmall,
+                                color = Ink.Soft,
+                                modifier = Modifier
+                                    .noRippleClickable {
+                                        onOpenBrief(lp[0], lp[1])
+                                    }
+                                    .padding(vertical = 8.dp)
+                            )
+                        }
                     }
                     if (progress.userName.isBlank() || progress.userAge == null) {
                         Spacer(Modifier.height(10.dp))
@@ -190,17 +193,28 @@ fun ProfileScreen(
                         ),
                         modifier = Modifier.fillMaxWidth()
                     )
+                    if (ageDraft.isNotBlank() && ageValue == null) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "Age must be between 1 and 120, or blank to clear.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Ink.Warning
+                        )
+                    }
                     Spacer(Modifier.height(12.dp))
                     Row {
                         GhostButton(
                             text = "Save name",
                             enabled = nameDraft.isNotBlank() && nameDraft != progress.userName,
+                            modifier = Modifier.weight(1f),
                             onClick = { onUserName(nameDraft) }
                         )
                         Spacer(Modifier.width(10.dp))
                         GhostButton(
                             text = "Save age",
-                            enabled = ageValue != progress.userAge,
+                            enabled = ageDraft.isBlank() ||
+                                (ageValue != null && ageValue != progress.userAge),
+                            modifier = Modifier.weight(1f),
                             onClick = { onUserAge(ageValue) }
                         )
                     }
@@ -209,19 +223,10 @@ fun ProfileScreen(
                     Spacer(Modifier.height(14.dp))
                     Eyebrow("Avatar \u00B7 inbuilt only")
                     Spacer(Modifier.height(10.dp))
-                    Row {
-                        Avatars.options.forEach { (id, glyph) ->
-                            val selected = (progress.avatarId.ifBlank { "sigil" } == id)
-                            Text(
-                                glyph,
-                                style = MaterialTheme.typography.headlineMedium,
-                                color = if (selected) Ink.White else Ink.Dim,
-                                modifier = Modifier
-                                    .noRippleClickable { onAvatarId(id) }
-                                    .padding(horizontal = 8.dp, vertical = 4.dp)
-                            )
-                        }
-                    }
+                    AvatarPicker(
+                        selectedId = progress.avatarId,
+                        onSelect = onAvatarId
+                    )
                 }
             }
             Spacer(Modifier.height(14.dp))
@@ -271,7 +276,10 @@ fun ProfileScreen(
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 Text(
-                                    key,
+                                    if (parts.size == 2) {
+                                        Curriculum.brief(parts[0], parts[1])?.title
+                                            ?: key
+                                    } else key,
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = Ink.White,
                                     modifier = Modifier.weight(1f)
@@ -282,7 +290,7 @@ fun ProfileScreen(
                                     color = Ink.Dim,
                                     modifier = Modifier
                                         .noRippleClickable { onToggleBookmark(key) }
-                                        .padding(6.dp)
+                                        .padding(16.dp)
                                 )
                             }
                         }
@@ -319,23 +327,39 @@ fun ProfileScreen(
                             ) {
                                 Column(Modifier.weight(1f)) {
                                     Text(
-                                        noteKey,
+                                        if (parts.size == 2) {
+                                            Curriculum.brief(parts[0], parts[1])
+                                                ?.title ?: noteKey
+                                        } else noteKey,
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = Ink.White
                                     )
                                     Text(
-                                        note.take(120),
+                                        if (note.length > 120) {
+                                            note.take(120) + "\u2026"
+                                        } else note,
                                         style = MaterialTheme.typography.bodySmall,
                                         color = Ink.Mid
                                     )
                                 }
                                 Text(
-                                    "\u2715",
+                                    if (confirmDeleteNoteKey == noteKey) {
+                                        "DELETE?"
+                                    } else "\u2715",
                                     style = MaterialTheme.typography.bodyMedium,
-                                    color = Ink.Dim,
+                                    color = if (confirmDeleteNoteKey == noteKey) {
+                                        Ink.Warning
+                                    } else Ink.Dim,
                                     modifier = Modifier
-                                        .noRippleClickable { onDeleteNote(noteKey) }
-                                        .padding(6.dp)
+                                        .noRippleClickable {
+                                            if (confirmDeleteNoteKey == noteKey) {
+                                                onDeleteNote(noteKey)
+                                                confirmDeleteNoteKey = null
+                                            } else {
+                                                confirmDeleteNoteKey = noteKey
+                                            }
+                                        }
+                                        .padding(16.dp)
                                 )
                             }
                         }
@@ -400,7 +424,9 @@ fun ProfileScreen(
                                             chapter.code,
                                             style = MaterialTheme.typography.labelSmall,
                                             color = if (earned) Ink.White else Ink.Dim,
-                                            maxLines = 1
+                                            maxLines = 1,
+                                            overflow = androidx.compose.ui.text.style
+                                                .TextOverflow.Ellipsis
                                         )
                                     }
                                 }
@@ -472,8 +498,8 @@ fun ProfileScreen(
                         Tag("LOCKED")
                         Spacer(Modifier.height(10.dp))
                         Text(
-                            "Complete ${progress.certificateRemaining} of " +
-                                "${Curriculum.totalBriefs} briefs to unlock your certificate. " +
+                            "${progress.certificateRemaining} of ${Curriculum.totalBriefs} briefs remain. " +
+                                "After the briefs, the final exam also needs 35% of drills done. " +
                                 "It will be a self-paced, on-device completion record, " +
                                 "not an accredited qualification.",
                             style = MaterialTheme.typography.bodyMedium,

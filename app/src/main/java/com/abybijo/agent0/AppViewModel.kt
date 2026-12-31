@@ -36,6 +36,7 @@ data class Progress(
     val avatarId: String = "",
     val tourCompleted: Boolean = false,
     val profilePromptDismissed: Boolean = false,
+    val loaded: Boolean = false,
     val lastPosition: String = "",
     // v2.0 personal notes (SRS §7.4). Local only; never part of the
     // certificate or any share payload.
@@ -191,6 +192,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         learning, scores, prefs, profile, store.notes
     ) { l, s, p, pr, notes ->
         Progress(
+            loaded = true,
             onboarded = l.onboarded,
             completedBriefs = l.briefs,
             checkedItems = l.checks,
@@ -218,6 +220,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun completeOnboarding(name: String = "") = viewModelScope.launch {
         if (name.isNotBlank()) store.setUserName(name)
+        // Onboarding already offered the name field; never gate the
+        // user with the name prompt immediately afterwards.
+        store.setProfilePromptDismissed(true)
         store.setOnboarded(true)
     }
     fun setUserName(name: String) = viewModelScope.launch { store.setUserName(name) }

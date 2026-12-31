@@ -1,5 +1,7 @@
 package com.abybijo.agent0.feature.intel
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -59,13 +61,13 @@ fun IntelScreen(onNavigate: (String) -> Unit) {
                                 color = Ink.Mid
                             )
                             Spacer(Modifier.height(12.dp))
-                            Row {
+                            Row(Modifier.horizontalScroll(rememberScrollState())) {
                                 Tag("${Cases.all.size} cases")
                                 Spacer(Modifier.width(8.dp))
                                 Tag("${Cases.tags.size} themes")
                             }
                         }
-                        Text("\u203A", style = MaterialTheme.typography.headlineSmall, color = Ink.Rule)
+                        Text("\u203A", style = MaterialTheme.typography.headlineSmall, color = Ink.Dim)
                     }
                 }
             }

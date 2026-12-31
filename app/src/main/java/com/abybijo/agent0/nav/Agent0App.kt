@@ -7,6 +7,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -76,23 +77,44 @@ private const val SLIDE = 40
  *   tour leaves exactly [home] behind — system back then exits the
  *   app instead of replaying the tour in reverse.
  */
+// v2.1.0 grill fix: saveState must stay FALSE in these helpers.
+// Saving popped stacks here polluted the bottom bar's saved tab
+// stacks, resurrecting stale chapter/settings pages on tab taps.
 private fun NavHostController.openBrief(chapterId: String, briefId: String) {
     navigate(Route.brief(chapterId, briefId)) {
-        popUpTo(Route.HOME) { saveState = true }
+        popUpTo(Route.HOME) { saveState = false }
         launchSingleTop = true
     }
 }
 
 private fun NavHostController.backToChapter(chapterId: String) {
+    // Land on [home, chapters, chapterDetail] so the chapter page's
+    // own back returns to the Train list, not Home.
+    navigate(Route.CHAPTERS) {
+        popUpTo(Route.HOME) { saveState = false }
+        launchSingleTop = true
+    }
     navigate(Route.chapterDetail(chapterId)) {
-        popUpTo(Route.HOME) { saveState = true }
         launchSingleTop = true
     }
 }
 
 private fun NavHostController.moveTourTo(route: String) {
     navigate(route) {
-        popUpTo(Route.HOME) { saveState = true }
+        popUpTo(Route.HOME) { saveState = false }
+        launchSingleTop = true
+    }
+}
+
+/** Single-top navigate: a rapid double-tap cannot stack duplicates. */
+private fun NavHostController.navigateOnce(route: String) {
+    navigate(route) { launchSingleTop = true }
+}
+
+/** "View profile" behaves like the Profile tab, not a new stack layer. */
+private fun NavHostController.openProfileTab() {
+    navigate(Route.PROFILE) {
+        popUpTo(Route.HOME) { saveState = false }
         launchSingleTop = true
     }
 }
@@ -101,8 +123,8 @@ private fun NavHostController.moveTourTo(route: String) {
 fun Agent0App(viewModel: AppViewModel, progress: Progress) {
     var booted by remember { mutableStateOf(false) }
 
-    if (!booted) {
-        BootScreen(reduceMotion = progress.reduceMotion) { booted = true }
+    if (!booted || !progress.loaded) {
+        BootScreen(reduceMotion = progress.reduceMotion || booted) { booted = true }
         return
     }
     if (!progress.onboarded) {
@@ -112,13 +134,19 @@ fun Agent0App(viewModel: AppViewModel, progress: Progress) {
     // Recruits who onboarded before v1.0.1 have no stored name yet.
     // Ask once; skipping is allowed and the name can be set in Settings.
     var namePromptDone by remember { mutableStateOf(false) }
-    if (progress.userName.isBlank() && !namePromptDone) {
+    if (progress.userName.isBlank() && !progress.profilePromptDismissed &&
+        !namePromptDone
+    ) {
         NamePromptScreen(
             onContinue = { name ->
                 viewModel.setUserName(name)
+                viewModel.setProfilePromptDismissed(true)
                 namePromptDone = true
             },
-            onSkip = { namePromptDone = true }
+            onSkip = {
+                viewModel.setProfilePromptDismissed(true)
+                namePromptDone = true
+            }
         )
         return
     }
@@ -144,7 +172,7 @@ private fun MainScaffold(viewModel: AppViewModel, progress: Progress) {
     val closeTour: () -> Unit = {
         tourStep = -1
         viewModel.setTourCompleted(true)
-        nav.navigate(Route.HOME) { popUpTo(Route.HOME) { inclusive = true } }
+        nav.navigateOnce(Route.HOME) { popUpTo(Route.HOME) { inclusive = true } }
         Unit
     }
     val startTour = {
@@ -167,6 +195,20 @@ private fun MainScaffold(viewModel: AppViewModel, progress: Progress) {
                     onStartTour = startTour
                 )
                 if (tourStep >= 0) {
+                    // Touch-consuming scrim: the page under the tour
+                    // card cannot be tapped into a different state.
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .background(Ink.Black.copy(alpha = 0.45f))
+                            .clickable(
+                                interactionSource = remember {
+                                    androidx.compose.foundation.interaction
+                                        .MutableInteractionSource()
+                                },
+                                indication = null
+                            ) {}
+                    )
                     // v2.0.1: system back during the tour follows the
                     // overlay's Back button — previous step, or close
                     // on the first step — instead of popping the nav
@@ -197,7 +239,7 @@ private fun MainScaffold(viewModel: AppViewModel, progress: Progress) {
                     )
                 }
             }
-            if (showBar) {
+            if (showBar && tourStep < 0) {
                 Box(Modifier.navigationBarsPadding()) {
                     TerminalBottomBar(
                         current = currentRoute,
@@ -223,6 +265,11 @@ private fun Agent0NavHost(
     onStartTour: () -> Unit
 ) {
     val reduce = progress.reduceMotion
+    // v2.1.0: last position was read by Profile but never written.
+    val openBrief: (String, String) -> Unit = { c, b ->
+        viewModel.setLastPosition("$c/$b")
+        nav.openBrief(c, b)
+    }
 
     NavHost(
         navController = nav,
@@ -255,39 +302,39 @@ private fun Agent0NavHost(
         composable(Route.HOME) {
             HomeScreen(
                 progress = progress,
-                onOpenBrief = { c, b -> nav.openBrief(c, b) },
-                onNavigate = { nav.navigate(it) }
+                onOpenBrief = openBrief,
+                onNavigate = { nav.navigateOnce(it) }
             )
         }
         composable(Route.CHAPTERS) {
             ChaptersScreen(
                 progress = progress,
-                onOpenChapter = { nav.navigate(Route.chapterDetail(it)) },
-                onSearch = { nav.navigate(Route.SEARCH) }
+                onOpenChapter = { nav.navigateOnce(Route.chapterDetail(it)) },
+                onSearch = { nav.navigateOnce(Route.SEARCH) }
             )
         }
         composable(Route.DRILLS) {
-            DrillsScreen(progress = progress, onNavigate = { nav.navigate(it) })
+            DrillsScreen(progress = progress, onNavigate = { nav.navigateOnce(it) })
         }
         composable(Route.INTEL) {
-            IntelScreen(onNavigate = { nav.navigate(it) })
+            IntelScreen(onNavigate = { nav.navigateOnce(it) })
         }
         composable(Route.ABOUT) {
-            AboutScreen(onNavigate = { nav.navigate(it) })
+            AboutScreen(onNavigate = { nav.navigateOnce(it) })
         }
         composable(Route.PROFILE) {
             ProfileScreen(
                 progress = progress,
-                onNavigate = { nav.navigate(it) },
-                onOpenBrief = { c, b -> nav.openBrief(c, b) },
+                onNavigate = { nav.navigateOnce(it) },
+                onOpenBrief = openBrief,
                 onToggleBookmark = { viewModel.toggleBookmark(it) },
                 onUserName = { viewModel.setUserName(it) },
                 onUserAge = { viewModel.setUserAge(it) },
                 onAvatarId = { viewModel.setAvatarId(it) },
                 onDeleteNote = { viewModel.deleteNote(it) },
                 onStartTour = onStartTour,
-                onTakeFinalExam = { nav.navigate(Route.FINAL_EXAM) },
-                onOpenCertificate = { nav.navigate(Route.CERTIFICATE) }
+                onTakeFinalExam = { nav.navigateOnce(Route.FINAL_EXAM) },
+                onOpenCertificate = { nav.navigateOnce(Route.CERTIFICATE) }
             )
         }
 
@@ -303,7 +350,7 @@ private fun Agent0NavHost(
             FinalExamScreen(
                 onBack = { nav.popBackStack() },
                 onExamPassed = { viewModel.setFinalExamPassed(it) },
-                onOpenProfile = { nav.navigate(Route.PROFILE) }
+                onOpenProfile = { nav.openProfileTab() }
             )
         }
         composable(Route.ABOUT_DEVELOPER) {
@@ -318,8 +365,8 @@ private fun Agent0NavHost(
                 chapterId = entry.arguments?.getString("chapterId").orEmpty(),
                 progress = progress,
                 onBack = { nav.popBackStack() },
-                onOpenBrief = { c, b -> nav.openBrief(c, b) },
-                onOpenChapterHub = { nav.navigate(Route.chapterHub(it)) }
+                onOpenBrief = openBrief,
+                onOpenChapterHub = { nav.navigateOnce(Route.chapterHub(it)) }
             )
         }
 
@@ -332,8 +379,8 @@ private fun Agent0NavHost(
                 chapterId = hubChapterId,
                 progress = progress,
                 onBack = { nav.backToChapter(hubChapterId) },
-                onOpenBrief = { c, b -> nav.openBrief(c, b) },
-                onOpenProfile = { nav.navigate(Route.PROFILE) }
+                onOpenBrief = openBrief,
+                onOpenProfile = { nav.openProfileTab() }
             )
         }
 
@@ -352,8 +399,8 @@ private fun Agent0NavHost(
                 onBack = { nav.backToChapter(briefChapterId) },
                 onToggleComplete = { viewModel.toggleBrief(it) },
                 onBookmark = { viewModel.toggleBookmark(it) },
-                onOpenBrief = { c, b -> nav.openBrief(c, b) },
-                onOpenHub = { c, b -> nav.navigate(Route.hub(c, b)) },
+                onOpenBrief = openBrief,
+                onOpenHub = { c, b -> nav.navigateOnce(Route.hub(c, b)) },
                 onSaveNote = { k, t -> viewModel.setNote(k, t) },
                 onDeleteNote = { viewModel.deleteNote(it) }
             )
@@ -372,12 +419,12 @@ private fun Agent0NavHost(
                 briefId = entry.arguments?.getString("briefId").orEmpty(),
                 progress = progress,
                 onBack = { nav.backToChapter(hubChapterId) },
-                onOpenBrief = { c, b -> nav.openBrief(c, b) },
-                onOpenScenario = { nav.navigate(Route.scenario(it)) },
-                onOpenCase = { nav.navigate(Route.caseDetail(it)) },
-                onOpenResources = { nav.navigate(Route.RESOURCES) },
-                onOpenProfile = { nav.navigate(Route.PROFILE) },
-                onOpenChapterHub = { nav.navigate(Route.chapterHub(it)) }
+                onOpenBrief = openBrief,
+                onOpenScenario = { nav.navigateOnce(Route.scenario(it)) },
+                onOpenCase = { nav.navigateOnce(Route.caseDetail(it)) },
+                onOpenResources = { nav.navigateOnce(Route.RESOURCES) },
+                onOpenProfile = { nav.openProfileTab() },
+                onOpenChapterHub = { nav.navigateOnce(Route.chapterHub(it)) }
             )
         }
 
@@ -392,7 +439,7 @@ private fun Agent0NavHost(
             ScenarioListScreen(
                 progress = progress,
                 onBack = { nav.popBackStack() },
-                onOpen = { nav.navigate(Route.scenario(it)) }
+                onOpen = { nav.navigateOnce(Route.scenario(it)) }
             )
         }
         composable(
@@ -430,7 +477,7 @@ private fun Agent0NavHost(
         composable(Route.CASES) {
             CasesScreen(
                 onBack = { nav.popBackStack() },
-                onOpen = { nav.navigate(Route.caseDetail(it)) }
+                onOpen = { nav.navigateOnce(Route.caseDetail(it)) }
             )
         }
         composable(
@@ -448,7 +495,8 @@ private fun Agent0NavHost(
         composable(Route.SEARCH) {
             SearchScreen(
                 onBack = { nav.popBackStack() },
-                onOpenBrief = { c, b -> nav.openBrief(c, b) }
+                onOpenBrief = openBrief,
+                onOpenCase = { nav.navigateOnce(Route.caseDetail(it)) }
             )
         }
         composable(Route.SETTINGS) {
@@ -459,8 +507,9 @@ private fun Agent0NavHost(
                 onScanlines = { viewModel.setScanlines(it) },
                 onUserName = { viewModel.setUserName(it) },
                 onUserAge = { viewModel.setUserAge(it) },
-                onAbout = { nav.navigate(Route.ABOUT) },
-                onAboutDeveloper = { nav.navigate(Route.ABOUT_DEVELOPER) },
+                onAvatarId = { viewModel.setAvatarId(it) },
+                onAbout = { nav.navigateOnce(Route.ABOUT) },
+                onAboutDeveloper = { nav.navigateOnce(Route.ABOUT_DEVELOPER) },
                 onTour = onStartTour,
                 onWipe = { viewModel.wipe() }
             )

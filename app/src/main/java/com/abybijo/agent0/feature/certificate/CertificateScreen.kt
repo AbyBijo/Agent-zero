@@ -48,6 +48,7 @@ fun CertificateScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var status by remember { mutableStateOf("") }
+    var busy by remember { mutableStateOf(false) }
 
     Agent0Screen(
         title = "Certificate",
@@ -58,11 +59,16 @@ fun CertificateScreen(
             item {
                 Spacer(Modifier.height(14.dp))
                 Panel(background = Ink.Void) {
-                    Eyebrow("Name required")
+                    Eyebrow(if (userName.isBlank()) "Name required" else "Not yet earned")
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "Set your real name in Profile to view your certificate. " +
-                            "A name is never invented for you.",
+                        if (userName.isBlank()) {
+                            "Set your real name in Profile to view your certificate. " +
+                                "A name is never invented for you."
+                        } else {
+                            "Your certificate appears here once the final exam " +
+                                "is passed."
+                        },
                         style = MaterialTheme.typography.bodyLarge,
                         color = Ink.Mid
                     )
@@ -149,10 +155,14 @@ fun CertificateScreen(
             RevealIn {
                 PrimaryButton(
                     text = "Download PNG",
+                    enabled = !busy,
                     leading = "\u2193",
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         scope.launch {
+                            if (busy) return@launch
+                            busy = true
+                            try {
                             val bytes = withContext(Dispatchers.Default) {
                                 CertificateRenderer.renderPng(context, userName, finalExamDate)
                             }
@@ -164,6 +174,9 @@ fun CertificateScreen(
                                 "Saved to Downloads/Agent-0."
                             } else {
                                 "Could not save. Try sharing instead."
+                            }
+                            } finally {
+                                busy = false
                             }
                         }
                     }
@@ -171,10 +184,14 @@ fun CertificateScreen(
                 Spacer(Modifier.height(10.dp))
                 PrimaryButton(
                     text = "Download PDF",
+                    enabled = !busy,
                     leading = "\u2193",
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         scope.launch {
+                            if (busy) return@launch
+                            busy = true
+                            try {
                             val bytes = withContext(Dispatchers.Default) {
                                 CertificateRenderer.renderPdf(context, userName, finalExamDate)
                             }
@@ -187,38 +204,63 @@ fun CertificateScreen(
                             } else {
                                 "Could not save. Try sharing instead."
                             }
+                            } finally {
+                                busy = false
+                            }
                         }
                     }
                 )
                 Spacer(Modifier.height(10.dp))
                 GhostButton(
                     text = "Share PNG",
+                    enabled = !busy,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         scope.launch {
+                            if (busy) return@launch
+                            busy = true
+                            try {
                             val bytes = withContext(Dispatchers.Default) {
                                 CertificateRenderer.renderPng(context, userName, finalExamDate)
                             }
-                            CertificateRenderer.share(
+                            val shared = CertificateRenderer.share(
                                 context, bytes,
                                 CertificateRenderer.PNG_NAME, "image/png"
                             )
+                            if (!shared) {
+                                status = "Could not open the share sheet. " +
+                                    "Try saving to Downloads instead."
+                            }
+                            } finally {
+                                busy = false
+                            }
                         }
                     }
                 )
                 Spacer(Modifier.height(10.dp))
                 GhostButton(
                     text = "Share PDF",
+                    enabled = !busy,
                     modifier = Modifier.fillMaxWidth(),
                     onClick = {
                         scope.launch {
+                            if (busy) return@launch
+                            busy = true
+                            try {
                             val bytes = withContext(Dispatchers.Default) {
                                 CertificateRenderer.renderPdf(context, userName, finalExamDate)
                             }
-                            CertificateRenderer.share(
+                            val shared = CertificateRenderer.share(
                                 context, bytes,
                                 CertificateRenderer.PDF_NAME, "application/pdf"
                             )
+                            if (!shared) {
+                                status = "Could not open the share sheet. " +
+                                    "Try saving to Downloads instead."
+                            }
+                            } finally {
+                                busy = false
+                            }
                         }
                     }
                 )

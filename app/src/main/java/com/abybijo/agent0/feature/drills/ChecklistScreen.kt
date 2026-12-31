@@ -65,6 +65,21 @@ fun ChecklistScreen(
             RevealIn { AsciiBar(progress.checklistFraction, slots = 24) }
             Spacer(Modifier.height(18.dp))
         }
+        if (progress.checkedItems.size >= Checklists.totalItems) {
+            item {
+                Panel(background = Ink.Void) {
+                    Eyebrow("All groups complete")
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Every checklist item is done. Posture decays quietly " +
+                            "\u2014 re-run these on their natural cycle.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Ink.Mid
+                    )
+                }
+                Spacer(Modifier.height(14.dp))
+            }
+        }
 
         itemsIndexed(Checklists.groups) { i, group ->
             RevealIn(delayMillis = 50 + i * 40) {
@@ -94,6 +109,7 @@ private fun ChecklistCard(
     val done = group.items.indices.count { "${group.id}/$it" in checked }
     val total = group.items.size
     val haptic = LocalHapticFeedback.current
+    var confirmReset by remember { mutableStateOf(false) }
 
     val chevron by animateFloatAsState(
         targetValue = if (expanded) 90f else 0f,
@@ -134,7 +150,7 @@ private fun ChecklistCard(
             Text(
                 "\u203A",
                 style = MaterialTheme.typography.headlineSmall,
-                color = Ink.Rule,
+                color = Ink.Dim,
                 modifier = Modifier.rotate(chevron)
             )
         }
@@ -172,19 +188,43 @@ private fun ChecklistCard(
                 }
                 DashRule()
                 Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 14.dp),
-                    horizontalArrangement = Arrangement.End
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.End,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
+                    if (confirmReset) {
+                        Text(
+                            "Erase $done checked items?",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Ink.Warning,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Text(
+                            "CANCEL",
+                            style = MaterialTheme.typography.labelSmall,
+                            color = Ink.Mid,
+                            modifier = Modifier
+                                .noRippleClickable { confirmReset = false }
+                                .padding(horizontal = 12.dp, vertical = 16.dp)
+                        )
+                    }
                     Text(
-                        "RESET GROUP",
+                        if (confirmReset) "CONFIRM RESET" else "RESET GROUP",
                         style = MaterialTheme.typography.labelSmall,
-                        color = Ink.Dim,
-                        modifier = Modifier.noRippleClickable {
-                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
-                            onReset()
-                        }
+                        color = if (done == 0) Ink.Rule else Ink.Dim,
+                        modifier = Modifier
+                            .noRippleClickable(enabled = done > 0) {
+                                haptic.performHapticFeedback(
+                                    HapticFeedbackType.LongPress
+                                )
+                                if (confirmReset) {
+                                    onReset()
+                                    confirmReset = false
+                                } else {
+                                    confirmReset = true
+                                }
+                            }
+                            .padding(horizontal = 12.dp, vertical = 16.dp)
                     )
                 }
             }

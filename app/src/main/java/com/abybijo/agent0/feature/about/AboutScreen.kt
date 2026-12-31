@@ -1,5 +1,7 @@
 package com.abybijo.agent0.feature.about
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -41,8 +43,9 @@ object Credits {
     const val GITHUB = "https://github.com/AbyBijo"
     const val EMAIL_PRIMARY = "Abybijo1978@gmail.com"
     const val WEBSITE = "https://abybijo.web.app"
+    const val INSTAGRAM = "https://www.instagram.com/aby_bijo/"
     const val BUY_ME_A_COFFEE = "https://www.buymeacoffee.com/AbyBijo"
-    const val VERSION = "2.0.1"
+    const val VERSION = "2.1.0"
 }
 
 @Composable
@@ -55,7 +58,7 @@ fun AboutScreen(onNavigate: (String) -> Unit) {
                 Modifier
                     .clip(RoundedCornerShape(2.dp))
                     .noRippleClickable { onNavigate(Route.SETTINGS) }
-                    .padding(6.dp)
+                    .padding(14.dp)
             ) {
                 Text("\u2699", style = MaterialTheme.typography.headlineSmall, color = Ink.Soft)
             }
@@ -106,7 +109,7 @@ fun AboutScreen(onNavigate: (String) -> Unit) {
                         color = Ink.Soft
                     )
                     Spacer(Modifier.height(14.dp))
-                    Row {
+                    Row(Modifier.horizontalScroll(rememberScrollState())) {
                         Tag("free", filled = true)
                         Spacer(Modifier.width(7.dp))
                         Tag("offline")

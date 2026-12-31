@@ -82,7 +82,7 @@ private val PAGES = listOf(
     OnboardPage(
         eyebrow = "What this is",
         title = "A training program, not a toolbox.",
-        body = "Nine chapters take you from beginner hygiene to threat modelling and " +
+        body = "Sixteen chapters take you from beginner hygiene to threat modelling and " +
             "incident response. Each brief is a few minutes long and ends with references " +
             "you can verify yourself.",
         bullets = listOf(
@@ -112,7 +112,7 @@ private val PAGES = listOf(
         bullets = listOf(
             "No INTERNET permission in the manifest",
             "No telemetry, ever",
-            "Free and complete — nothing is locked"
+            "Free and complete — nothing is paywalled"
         )
     )
 )
@@ -124,6 +124,7 @@ private val PAGES = listOf(
 @Composable
 fun OnboardingScreen(onComplete: (String) -> Unit) {
     var page by rememberSaveable { mutableIntStateOf(0) }
+    androidx.activity.compose.BackHandler(enabled = page > 0) { page-- }
     var acknowledged by rememberSaveable { mutableStateOf(false) }
     var recruitName by rememberSaveable { mutableStateOf("") }
     val last = page == PAGES.lastIndex

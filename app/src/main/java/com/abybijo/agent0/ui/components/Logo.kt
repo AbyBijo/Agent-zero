@@ -124,8 +124,8 @@ private fun DrawScope.drawSigil(spinDeg: Float, reveal: Float) {
         val a = Math.toRadians(deg.toDouble()).toFloat()
         drawLine(
             color = white.copy(alpha = reveal),
-            start = Offset(c.x + cos(a) * u(96f), c.y + sin(a) * u(96f)),
-            end = Offset(c.x + cos(a) * u(112f), c.y + sin(a) * u(112f)),
+            start = Offset(c.x + cos(a) * u(88f), c.y + sin(a) * u(88f)),
+            end = Offset(c.x + cos(a) * u(99f), c.y + sin(a) * u(99f)),
             strokeWidth = u(2f)
         )
     }

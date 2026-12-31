@@ -129,8 +129,9 @@ fun BriefScreen(
     val complete = key in progress.completedBriefs
     val bookmarked = key in progress.bookmarks
 
+    var linkError by remember { mutableStateOf<String?>(null) }
     val openUrl: (String) -> Unit = { url ->
-        runCatching {
+        val result = runCatching {
             context.startActivity(
                 Intent.createChooser(
                     Intent(Intent.ACTION_VIEW, Uri.parse(url)),
@@ -138,6 +139,8 @@ fun BriefScreen(
                 )
             )
         }
+        linkError = if (result.isSuccess) null
+        else "No app on this device could open that link: $url"
     }
 
     // v2.0 brief template (SRS §6): a brief's own fields win, otherwise
@@ -175,6 +178,16 @@ fun BriefScreen(
             }
         }
     ) {
+        if (linkError != null) {
+            item {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    linkError!!,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Ink.Warning
+                )
+            }
+        }
         // ── meta strip ────────────────────────────────────────────────
         item {
             Spacer(Modifier.height(14.dp))
@@ -321,6 +334,7 @@ fun BriefScreen(
             RevealIn {
                 val savedNote = progress.notes[key] ?: ""
                 var noteDraft by remember(key, savedNote) { mutableStateOf(savedNote) }
+                var confirmDeleteNote by remember(key) { mutableStateOf(false) }
                 Panel {
                     Eyebrow("Your note \u00B7 private, on this device only")
                     Spacer(Modifier.height(10.dp))
@@ -349,8 +363,18 @@ fun BriefScreen(
                         if (savedNote.isNotBlank()) {
                             Spacer(Modifier.width(10.dp))
                             GhostButton(
-                                text = "Delete note",
-                                onClick = { noteDraft = ""; onDeleteNote(key) }
+                                text = if (confirmDeleteNote) {
+                                    "Confirm delete"
+                                } else "Delete note",
+                                onClick = {
+                                    if (confirmDeleteNote) {
+                                        noteDraft = ""
+                                        onDeleteNote(key)
+                                        confirmDeleteNote = false
+                                    } else {
+                                        confirmDeleteNote = true
+                                    }
+                                }
                             )
                         }
                     }

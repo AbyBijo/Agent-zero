@@ -135,8 +135,25 @@ fun ScenarioScreen(
         return
     }
 
-    var stepId by remember(scenarioId) { mutableStateOf<String?>(null) }
-    var path by remember(scenarioId) { mutableStateOf(listOf<String>()) }
+    var stepId by androidx.compose.runtime.saveable.rememberSaveable(scenarioId) {
+        mutableStateOf<String?>(null)
+    }
+    var path by androidx.compose.runtime.saveable.rememberSaveable(scenarioId) {
+        mutableStateOf(listOf<String>())
+    }
+    // Back steps to the previous decision instead of abandoning
+    // the whole drill; at the briefing it exits as before.
+    val stepBack: () -> Unit = {
+        if (path.isNotEmpty()) {
+            stepId = path.last()
+            path = path.dropLast(1)
+        } else if (stepId != null) {
+            stepId = null
+        } else {
+            onBack()
+        }
+    }
+    androidx.activity.compose.BackHandler(enabled = stepId != null) { stepBack() }
     val haptic = LocalHapticFeedback.current
 
     val step = stepId?.let { scenario.steps[it] }
@@ -148,7 +165,7 @@ fun ScenarioScreen(
     Agent0Frame(
         title = scenario.title,
         eyebrow = if (stepId == null) "Briefing" else "Decision ${path.size + 1}",
-        onBack = onBack
+        onBack = stepBack
     ) {
         Column(
             modifier = Modifier
@@ -294,6 +311,6 @@ private fun ChoiceRow(label: String, text: String, onClick: () -> Unit) {
             color = Ink.Soft,
             modifier = Modifier.weight(1f)
         )
-        Text("\u203A", style = MaterialTheme.typography.bodyMedium, color = Ink.Rule)
+        Text("\u203A", style = MaterialTheme.typography.bodyMedium, color = Ink.Dim)
     }
 }

@@ -103,7 +103,7 @@ private fun ScreenHeader(
             if (onBack != null) {
                 Box(
                     modifier = Modifier
-                        .size(34.dp)
+                        .size(48.dp)
                         .noRippleClickable {
                             haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                             onBack()
@@ -150,6 +150,12 @@ fun EmptyState(text: String, glyph: String = "\u2205", modifier: Modifier = Modi
     ) {
         Text(glyph, style = MaterialTheme.typography.displayLarge, color = Ink.Rule)
         Spacer(Modifier.height(14.dp))
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = Ink.Dim)
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyMedium,
+            color = Ink.Dim,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.padding(horizontal = 24.dp)
+        )
     }
 }

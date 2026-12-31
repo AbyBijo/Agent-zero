@@ -17,9 +17,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,7 +67,11 @@ fun FinalExamScreen(
     onExamPassed: (Long) -> Unit,
     onOpenProfile: () -> Unit
 ) {
-    var seed by remember { mutableStateOf(System.currentTimeMillis()) }
+    // v2.1.0 grill fix: exam state is rememberSaveable, so process
+    // death (or "Don't keep activities") mid-exam restores the same
+    // jumble, answers, and wall-clock deadline instead of silently
+    // restarting the attempt with a fresh 30 minutes.
+    var seed by rememberSaveable { mutableStateOf(System.currentTimeMillis()) }
 
     // Fresh jumble per attempt: questions shuffled, then each
     // question's options shuffled with its answer remapped.
@@ -79,21 +83,53 @@ fun FinalExamScreen(
         }
     }
 
-    var index by remember(seed) { mutableIntStateOf(0) }
-    val answers = remember(seed) { mutableStateMapOf<Int, Int>() }
-    var submitted by remember(seed) { mutableStateOf(false) }
-    var score by remember(seed) { mutableIntStateOf(0) }
-    var recorded by remember(seed) { mutableStateOf(false) }
+    var index by rememberSaveable(seed) { mutableIntStateOf(0) }
+    // Answers encoded "questionIndex:optionIndex,..." so the whole
+    // attempt survives process death in saved instance state.
+    var answersEncoded by rememberSaveable(seed) { mutableStateOf("") }
+    val answers: Map<Int, Int> = remember(answersEncoded) {
+        if (answersEncoded.isBlank()) emptyMap()
+        else answersEncoded.split(",").mapNotNull { part ->
+            val bits = part.split(":")
+            val q = bits.getOrNull(0)?.toIntOrNull()
+            val o = bits.getOrNull(1)?.toIntOrNull()
+            if (q != null && o != null) q to o else null
+        }.toMap()
+    }
+    fun setAnswer(questionIndex: Int, optionIndex: Int) {
+        val next = answers.toMutableMap()
+        next[questionIndex] = optionIndex
+        answersEncoded = next.entries.joinToString(",") { "${it.key}:${it.value}" }
+    }
+    var submitted by rememberSaveable(seed) { mutableStateOf(false) }
+    var score by rememberSaveable(seed) { mutableIntStateOf(0) }
+    var recorded by rememberSaveable(seed) { mutableStateOf(false) }
 
     val totalSeconds = FINAL_EXAM_MINUTES * 60
-    val deadlineMs = remember(seed) { System.currentTimeMillis() + totalSeconds * 1000L }
-    var remaining by remember(seed) { mutableIntStateOf(totalSeconds) }
+    var deadlineMs by rememberSaveable(seed) {
+        mutableStateOf(System.currentTimeMillis() + totalSeconds * 1000L)
+    }
+    var remaining by rememberSaveable(seed) {
+        mutableIntStateOf(
+            ((deadlineMs - System.currentTimeMillis()) / 1000)
+                .toInt().coerceIn(0, totalSeconds)
+        )
+    }
 
     fun submit() {
         if (submitted) return
         score = items.indices.count { answers[it] == items[it].answerIndex }
         submitted = true
     }
+
+    // v2.1.0 grill fix: one accidental back-swipe or Submit tap must
+    // not silently destroy a 30-minute attempt.
+    var confirmAbandon by rememberSaveable(seed) { mutableStateOf(false) }
+    var confirmSubmit by rememberSaveable(seed) { mutableStateOf(false) }
+    val requestBack: () -> Unit = {
+        if (submitted || confirmAbandon) onBack() else confirmAbandon = true
+    }
+    androidx.activity.compose.BackHandler(enabled = !submitted) { requestBack() }
 
     LaunchedEffect(seed) {
         while (remaining > 0) {
@@ -126,7 +162,7 @@ fun FinalExamScreen(
     Agent0Screen(
         title = "Final exam",
         eyebrow = if (submitted) "Result" else "Question ${index + 1} of ${items.size} \u00B7 $timeText left",
-        onBack = onBack
+        onBack = requestBack
     ) {
         if (submitted) {
             item {
@@ -169,10 +205,15 @@ fun FinalExamScreen(
                         onClick = {
                             seed = System.currentTimeMillis()
                             index = 0
-                            answers.clear()
+                            answersEncoded = ""
                             submitted = false
                             score = 0
                             recorded = false
+                            confirmAbandon = false
+                            confirmSubmit = false
+                            deadlineMs =
+                                System.currentTimeMillis() + totalSeconds * 1000L
+                            remaining = totalSeconds
                         }
                     )
                 }
@@ -182,13 +223,70 @@ fun FinalExamScreen(
             return@Agent0Screen
         }
 
+        if (confirmAbandon && !submitted) {
+            item {
+                Spacer(Modifier.height(14.dp))
+                Panel(background = Ink.Void, borderColor = Ink.Warning) {
+                    Eyebrow("Abandon attempt?")
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "Leaving now discards this attempt and its answers. " +
+                            "A retake draws a fresh jumble.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Ink.Soft
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                        GhostButton(
+                            text = "Keep going",
+                            modifier = Modifier.weight(1f),
+                            onClick = { confirmAbandon = false }
+                        )
+                        PrimaryButton(
+                            text = "Abandon",
+                            modifier = Modifier.weight(1f),
+                            onClick = onBack
+                        )
+                    }
+                }
+            }
+        }
+        if (confirmSubmit && !submitted) {
+            item {
+                Spacer(Modifier.height(14.dp))
+                Panel(background = Ink.Void, borderColor = Ink.Warning) {
+                    Eyebrow("Submit now?")
+                    Spacer(Modifier.height(8.dp))
+                    Text(
+                        "${items.size - answers.size} questions are unanswered " +
+                            "and count as wrong.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = Ink.Soft
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    Row(horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)) {
+                        GhostButton(
+                            text = "Keep answering",
+                            modifier = Modifier.weight(1f),
+                            onClick = { confirmSubmit = false }
+                        )
+                        PrimaryButton(
+                            text = "Submit",
+                            modifier = Modifier.weight(1f),
+                            onClick = { confirmSubmit = false; submit() }
+                        )
+                    }
+                }
+            }
+        }
+
         // NOTE: named `current`, not `item` — a local called `item`
         // would shadow LazyListScope.item and break compilation.
         val current = items[index]
         item {
             Spacer(Modifier.height(14.dp))
             Text(
-                "Unanswered questions count as wrong. Leaving abandons this attempt.",
+                "Unanswered questions count as wrong. The clock keeps running if you leave the app.",
                 style = MaterialTheme.typography.bodySmall,
                 color = Ink.Dim
             )
@@ -220,7 +318,7 @@ fun FinalExamScreen(
                             if (selected) Ink.White else Ink.Rule,
                             RoundedCornerShape(10.dp)
                         )
-                        .noRippleClickable { answers[index] = oi }
+                        .noRippleClickable { setAnswer(index, oi) }
                         .padding(14.dp)
                 ) {
                     Row {
@@ -268,7 +366,13 @@ fun FinalExamScreen(
                 }
             }
             Spacer(Modifier.height(12.dp))
-            GhostButton(text = "Submit now", onClick = { submit() })
+            GhostButton(
+                text = "Submit now",
+                onClick = {
+                    if (answers.size < items.size) confirmSubmit = true
+                    else submit()
+                }
+            )
             Spacer(Modifier.height(8.dp))
             Text(
                 "Answered ${answers.size} of ${items.size} \u00B7 $timeText remaining",

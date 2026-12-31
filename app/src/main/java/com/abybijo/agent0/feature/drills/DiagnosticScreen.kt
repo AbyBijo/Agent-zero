@@ -47,6 +47,7 @@ fun DiagnosticScreen(
 ) {
     var answers by remember { mutableStateOf(setOf<Int>()) }
     var submitted by remember { mutableStateOf(false) }
+    var confirmEmpty by remember { mutableStateOf(false) }
     val haptic = LocalHapticFeedback.current
 
     val score = Diagnostic.items.withIndex()
@@ -68,7 +69,7 @@ fun DiagnosticScreen(
 
     Agent0Screen(
         title = "Self-Diagnostic",
-        eyebrow = "${answers.size}/${Diagnostic.items.size} answered",
+        eyebrow = "${answers.size}/${Diagnostic.items.size} true today",
         onBack = onBack
     ) {
         item {
@@ -125,7 +126,7 @@ fun DiagnosticScreen(
                         Text(
                             "\u00D7${item.weight}",
                             style = MaterialTheme.typography.labelSmall,
-                            color = Ink.Rule
+                            color = Ink.Dim
                         )
                     }
                     SolidRule(color = Ink.Hairline)
@@ -135,11 +136,26 @@ fun DiagnosticScreen(
 
         item {
             Spacer(Modifier.height(22.dp))
+            if (confirmEmpty) {
+                Text(
+                    "Nothing is ticked. Scoring now records 0 and replaces " +
+                        "your previous result.",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Ink.Warning
+                )
+                Spacer(Modifier.height(12.dp))
+            }
             PrimaryButton(
-                text = "Score my posture",
+                text = if (confirmEmpty) "Yes, score 0" else "Score my posture",
                 leading = "\u25B8",
                 modifier = Modifier.fillMaxWidth(),
-                onClick = { onRecord(score); submitted = true }
+                onClick = {
+                    if (answers.isEmpty() && !confirmEmpty) {
+                        confirmEmpty = true
+                    } else {
+                        onRecord(score); submitted = true
+                    }
+                }
             )
         }
     }
@@ -205,8 +221,8 @@ private fun DiagnosticResult(
                 }
                 Spacer(Modifier.height(6.dp))
             }
-            itemsIndexed(gaps.take(12)) { i, gap ->
-                RevealIn(delayMillis = 120 + i * 35) {
+            itemsIndexed(gaps) { i, gap ->
+                RevealIn(delayMillis = 120 + i.coerceAtMost(12) * 35) {
                     Column {
                         Row(
                             modifier = Modifier.fillMaxWidth().padding(vertical = 13.dp),
@@ -249,7 +265,7 @@ private fun DiagnosticResult(
         item {
             Spacer(Modifier.height(22.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                GhostButton(text = "Retake", leading = "\u21BB", onClick = onRetake)
+                GhostButton(text = "Retake", leading = "\u21BB", modifier = Modifier.weight(1f), onClick = onRetake)
                 PrimaryButton(
                     text = "Done",
                     leading = "\u2713",

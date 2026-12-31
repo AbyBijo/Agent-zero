@@ -37,18 +37,38 @@ import com.abybijo.agent0.ui.theme.Ink
 @Composable
 fun SearchScreen(
     onBack: () -> Unit,
-    onOpenBrief: (String, String) -> Unit
+    onOpenBrief: (String, String) -> Unit,
+    onOpenCase: (String) -> Unit = {}
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    var linkError by remember { mutableStateOf<String?>(null) }
+    val openReference: (String) -> Unit = { url ->
+        val result = runCatching {
+            context.startActivity(
+                android.content.Intent.createChooser(
+                    android.content.Intent(
+                        android.content.Intent.ACTION_VIEW,
+                        android.net.Uri.parse(url)
+                    ),
+                    "Open reference"
+                )
+            )
+        }
+        linkError = if (result.isSuccess) null
+        else "No app on this device could open that link: $url"
+    }
     var query by remember { mutableStateOf("") }
 
     val briefs = remember(query) { Curriculum.search(query) }
-    val cases = remember(query) {
-        if (query.isBlank()) emptyList() else Cases.search(query).take(8)
+    val allCases = remember(query) {
+        if (query.isBlank()) emptyList() else Cases.search(query)
     }
-    val resources = remember(query) {
-        if (query.isBlank()) emptyList() else Resources.search(query).take(8)
+    val allResources = remember(query) {
+        if (query.isBlank()) emptyList() else Resources.search(query)
     }
-    val total = briefs.size + cases.size + resources.size
+    val cases = allCases.take(8)
+    val resources = allResources.take(8)
+    val total = briefs.size + allCases.size + allResources.size
 
     Agent0Screen(
         title = "Search",
@@ -59,6 +79,16 @@ fun SearchScreen(
             Spacer(Modifier.height(12.dp))
             SearchField(query, "search everything\u2026") { query = it }
             Spacer(Modifier.height(20.dp))
+        }
+        if (linkError != null) {
+            item {
+                Text(
+                    linkError!!,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Ink.Warning
+                )
+                Spacer(Modifier.height(16.dp))
+            }
         }
 
         if (query.isBlank()) {
@@ -125,14 +155,17 @@ fun SearchScreen(
 
         if (cases.isNotEmpty()) {
             item {
-                Eyebrow("Cases \u00B7 ${cases.size}")
+                Eyebrow("Cases \u00B7 " + if (allCases.size > cases.size) "first ${cases.size} of ${allCases.size}" else "${cases.size}")
                 Spacer(Modifier.height(4.dp))
             }
             itemsIndexed(cases) { i, c ->
                 RevealIn(delayMillis = (i.coerceAtMost(8)) * 30) {
                     Column {
                         Row(
-                            modifier = Modifier.fillMaxWidth().padding(vertical = 13.dp),
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .noRippleClickable { onOpenCase(c.id) }
+                                .padding(vertical = 13.dp),
                             verticalAlignment = Alignment.CenterVertically
                         ) {
                             Text(
@@ -147,6 +180,11 @@ fun SearchScreen(
                                 color = Ink.Soft,
                                 modifier = Modifier.weight(1f)
                             )
+                            Text(
+                                "\u203A",
+                                style = MaterialTheme.typography.headlineSmall,
+                                color = Ink.Dim
+                            )
                         }
                         SolidRule(color = Ink.Hairline)
                     }
@@ -157,13 +195,18 @@ fun SearchScreen(
 
         if (resources.isNotEmpty()) {
             item {
-                Eyebrow("References \u00B7 ${resources.size}")
+                Eyebrow("References \u00B7 " + if (allResources.size > resources.size) "first ${resources.size} of ${allResources.size}" else "${resources.size}")
                 Spacer(Modifier.height(4.dp))
             }
             itemsIndexed(resources) { i, r ->
                 RevealIn(delayMillis = (i.coerceAtMost(8)) * 30) {
                     Column {
-                        Column(Modifier.fillMaxWidth().padding(vertical = 13.dp)) {
+                        Column(
+                            Modifier
+                                .fillMaxWidth()
+                                .noRippleClickable { openReference(r.url) }
+                                .padding(vertical = 13.dp)
+                        ) {
                             Text(
                                 r.name,
                                 style = MaterialTheme.typography.bodyMedium,
@@ -174,6 +217,12 @@ fun SearchScreen(
                                 r.category,
                                 style = MaterialTheme.typography.labelSmall,
                                 color = Ink.Dim
+                            )
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                r.url,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = Ink.Mid
                             )
                         }
                         SolidRule(color = Ink.Hairline)

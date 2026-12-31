@@ -1,5 +1,7 @@
 package com.abybijo.agent0.feature.drills
 
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Box
@@ -100,7 +102,7 @@ fun PasswordLabScreen(onBack: () -> Unit) {
                                             Text(
                                                 "type a candidate passphrase\u2026",
                                                 style = MaterialTheme.typography.bodyLarge,
-                                                color = Ink.Rule
+                                                color = Ink.Dim
                                             )
                                         }
                                         inner()
@@ -229,7 +231,7 @@ fun PasswordLabScreen(onBack: () -> Unit) {
                         color = Ink.Soft
                     )
                     Spacer(Modifier.height(14.dp))
-                    Row {
+                    Row(Modifier.horizontalScroll(rememberScrollState())) {
                         Tag("diceware")
                         Spacer(Modifier.width(8.dp))
                         Tag("6+ words")

@@ -194,7 +194,10 @@ private fun Stepper(
             Text(
                 labels[value - 1],
                 style = MaterialTheme.typography.labelSmall,
-                color = Ink.Mid
+                color = Ink.Mid,
+                maxLines = 1,
+                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f, fill = false)
             )
         }
         Spacer(Modifier.height(6.dp))
@@ -206,7 +209,7 @@ private fun Stepper(
                 Box(
                     modifier = Modifier
                         .weight(1f)
-                        .height(42.dp)
+                        .height(48.dp)
                         .clip(RoundedCornerShape(2.dp))
                         .background(if (active) Ink.White else Ink.Panel)
                         .border(

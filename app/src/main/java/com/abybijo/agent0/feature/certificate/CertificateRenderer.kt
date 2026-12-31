@@ -196,8 +196,8 @@ object CertificateRenderer {
     }
 
     /** Shares one certificate file through the system chooser. */
-    fun share(context: Context, bytes: ByteArray, fileName: String, mime: String) {
-        runCatching {
+    fun share(context: Context, bytes: ByteArray, fileName: String, mime: String): Boolean {
+        return runCatching {
             val dir = File(context.cacheDir, "certificates")
             if (!dir.exists()) dir.mkdirs()
             val file = File(dir, fileName)
@@ -211,6 +211,6 @@ object CertificateRenderer {
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
             context.startActivity(Intent.createChooser(intent, "Share certificate"))
-        }
+        }.isSuccess
     }
 }

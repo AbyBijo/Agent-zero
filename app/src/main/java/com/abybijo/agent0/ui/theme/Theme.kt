@@ -27,7 +27,7 @@ object Ink {
     val PanelHi = Color(0xFF101010)
     val Hairline = Color(0xFF1C1C1C)
     val Rule = Color(0xFF2A2A2A)
-    val Dim = Color(0xFF6E6E6E)
+    val Dim = Color(0xFF7A7A7A)
     val Mid = Color(0xFF9A9A9A)
     val Soft = Color(0xFFC8C8C8)
     val White = Color(0xFFFFFFFF)
@@ -61,6 +61,10 @@ private val Agent0Typography = Typography(
     displayLarge = TextStyle(
         fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 34.sp,
         lineHeight = 40.sp, letterSpacing = 2.sp
+    ),
+    displaySmall = TextStyle(
+        fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 28.sp,
+        lineHeight = 34.sp, letterSpacing = 1.5.sp
     ),
     headlineMedium = TextStyle(
         fontFamily = Mono, fontWeight = FontWeight.Bold, fontSize = 22.sp,

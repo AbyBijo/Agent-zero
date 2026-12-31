@@ -134,12 +134,9 @@ fun ChapterDetailScreen(
                     locked = !accessible,
                     prerequisiteTitle = prerequisiteTitle,
                     onClick = {
-                        if (accessible) {
-                            onOpenBrief(chapterId, brief.id)
-                        } else if (prerequisiteKey != null) {
-                            val parts = prerequisiteKey.split("/")
-                            if (parts.size == 2) onOpenBrief(parts[0], parts[1])
-                        }
+                        // Always open the tapped brief; its locked
+                        // guard explains the prerequisite in place.
+                        onOpenBrief(chapterId, brief.id)
                     }
                 )
             }

@@ -35,6 +35,7 @@ import com.abybijo.agent0.Progress
 import com.abybijo.agent0.data.Checklists
 import com.abybijo.agent0.data.Curriculum
 import com.abybijo.agent0.ui.components.Agent0Screen
+import com.abybijo.agent0.ui.components.AvatarPicker
 import com.abybijo.agent0.ui.components.DashRule
 import com.abybijo.agent0.ui.components.Eyebrow
 import com.abybijo.agent0.ui.components.GhostButton
@@ -54,6 +55,7 @@ fun SettingsScreen(
     onScanlines: (Boolean) -> Unit,
     onUserName: (String) -> Unit,
     onUserAge: (Int?) -> Unit = {},
+    onAvatarId: (String) -> Unit = {},
     onAbout: () -> Unit = {},
     onAboutDeveloper: () -> Unit = {},
     onTour: () -> Unit = {},
@@ -131,11 +133,45 @@ fun SettingsScreen(
                         ),
                         modifier = Modifier.fillMaxWidth()
                     )
+                    if (ageDraft.isNotBlank() &&
+                        ageDraft.toIntOrNull()?.takeIf { it in 1..120 } == null
+                    ) {
+                        Spacer(Modifier.height(8.dp))
+                        Text(
+                            "Age must be between 1 and 120, or blank to clear.",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Ink.Warning
+                        )
+                    }
                     Spacer(Modifier.height(12.dp))
                     GhostButton(
                         text = "Save age",
-                        enabled = ageDraft.toIntOrNull()?.takeIf { it in 1..120 } != progress.userAge,
+                        enabled = ageDraft.isBlank() ||
+                            (ageDraft.toIntOrNull()?.takeIf { it in 1..120 } != null &&
+                                ageDraft.toIntOrNull()?.takeIf { it in 1..120 } !=
+                                progress.userAge),
                         onClick = { onUserAge(ageDraft.toIntOrNull()?.takeIf { it in 1..120 }) }
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+        }
+
+        item {
+            RevealIn {
+                Panel {
+                    Eyebrow("Avatar")
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        "Choose your origami animal. Inbuilt only \u2014 no photo, " +
+                            "no upload, nothing leaves this device.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = Ink.Mid
+                    )
+                    Spacer(Modifier.height(12.dp))
+                    AvatarPicker(
+                        selectedId = progress.avatarId,
+                        onSelect = onAvatarId
                     )
                 }
             }
@@ -212,7 +248,8 @@ fun SettingsScreen(
                     DashRule()
                     Spacer(Modifier.height(14.dp))
                     Text(
-                        "This is the complete list of what Agent-0 knows about you. It never " +
+                        "Together with your name, age, avatar, notes, diagnostic and exam " +
+                            "record, this is everything Agent-0 stores about you. It never " +
                             "leaves the device, and uninstalling removes it entirely.",
                         style = MaterialTheme.typography.bodySmall,
                         color = Ink.Mid
@@ -249,7 +286,7 @@ fun SettingsScreen(
                         )
                         Spacer(Modifier.height(12.dp))
                         Row {
-                            GhostButton(text = "Cancel", onClick = { confirmWipe = false })
+                            GhostButton(text = "Cancel", modifier = Modifier.weight(1f), onClick = { confirmWipe = false })
                             Spacer(Modifier.width(10.dp))
                             PrimaryButton(
                                 text = "Confirm wipe",

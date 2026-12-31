@@ -62,12 +62,15 @@ fun ResourcesScreen(onBack: () -> Unit) {
         }
     }
 
+    var linkError by remember { mutableStateOf<String?>(null) }
     val open: (String) -> Unit = { url ->
-        runCatching {
+        val result = runCatching {
             context.startActivity(
                 Intent.createChooser(Intent(Intent.ACTION_VIEW, Uri.parse(url)), "Open reference")
             )
         }
+        linkError = if (result.isSuccess) null
+        else "No app on this device could open that link: $url"
     }
 
     Agent0Screen(
@@ -75,6 +78,16 @@ fun ResourcesScreen(onBack: () -> Unit) {
         eyebrow = "${results.size} references \u00B7 opens in your browser",
         onBack = onBack
     ) {
+        if (linkError != null) {
+            item {
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    linkError!!,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Ink.Warning
+                )
+            }
+        }
         item {
             Spacer(Modifier.height(12.dp))
             SearchField(query, "search tools, orgs, books\u2026") { query = it }
@@ -147,7 +160,7 @@ private fun ResourceRow(item: ResourceItem, onClick: () -> Unit) {
             Spacer(Modifier.height(6.dp))
             Text(item.description, style = MaterialTheme.typography.bodySmall, color = Ink.Mid)
             Spacer(Modifier.height(5.dp))
-            Text(item.url, style = MaterialTheme.typography.bodySmall, color = Ink.Rule)
+            Text(item.url, style = MaterialTheme.typography.bodySmall, color = Ink.Mid)
         }
         SolidRule(color = Ink.Hairline)
     }
@@ -161,7 +174,7 @@ private fun CategoryChip(text: String, selected: Boolean, onClick: () -> Unit) {
             .background(if (selected) Ink.White else Ink.Panel)
             .border(1.dp, if (selected) Ink.White else Ink.Hairline, RoundedCornerShape(2.dp))
             .noRippleClickable(onClick = onClick)
-            .padding(horizontal = 11.dp, vertical = 7.dp)
+            .padding(horizontal = 11.dp, vertical = 12.dp)
     ) {
         Text(
             text.uppercase(),

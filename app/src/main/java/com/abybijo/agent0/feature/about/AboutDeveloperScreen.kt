@@ -9,6 +9,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -30,15 +34,20 @@ import com.abybijo.agent0.ui.theme.Ink
 @Composable
 fun AboutDeveloperScreen(onBack: () -> Unit) {
     val context = LocalContext.current
+    // v2.1.0 grill fix: a failed external handoff (no browser/mail
+    // app, disabled browser) must never be a silent no-op tap.
+    var linkError by remember { mutableStateOf<String?>(null) }
     val openUrl: (String) -> Unit = { url ->
-        runCatching {
+        val result = runCatching {
             context.startActivity(
                 Intent.createChooser(Intent(Intent.ACTION_VIEW, Uri.parse(url)), "Open link")
             )
         }
+        linkError = if (result.isSuccess) null
+        else "No app on this device could open that link: $url"
     }
     val sendMail: (String) -> Unit = { address ->
-        runCatching {
+        val result = runCatching {
             context.startActivity(
                 Intent.createChooser(
                     Intent(Intent.ACTION_SENDTO).apply {
@@ -49,6 +58,8 @@ fun AboutDeveloperScreen(onBack: () -> Unit) {
                 )
             )
         }
+        linkError = if (result.isSuccess) null
+        else "No mail app on this device could handle that. Write to $address instead."
     }
 
     Agent0Screen(title = "About Developer", eyebrow = "Minimal details", onBack = onBack) {
@@ -94,10 +105,24 @@ fun AboutDeveloperScreen(onBack: () -> Unit) {
                     )
                     Spacer(Modifier.height(10.dp))
                     GhostButton(
+                        text = "Instagram \u2014 @aby_bijo",
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { openUrl(Credits.INSTAGRAM) }
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    GhostButton(
                         text = "Email \u2014 ${Credits.EMAIL_PRIMARY}",
                         modifier = Modifier.fillMaxWidth(),
                         onClick = { sendMail(Credits.EMAIL_PRIMARY) }
                     )
+                    if (linkError != null) {
+                        Spacer(Modifier.height(12.dp))
+                        Text(
+                            linkError!!,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = Ink.Warning
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(14.dp))
