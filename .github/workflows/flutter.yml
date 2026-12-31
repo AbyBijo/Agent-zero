@@ -73,8 +73,12 @@ jobs:
         run: flutter build apk --debug
 
       # Zero-permission guarantee: the merged manifest must declare
-      # no android.permission.* entries at all. Fail loudly and list
-      # whatever was found so the cause is named, never guessed.
+      # no android.permission.* uses-permission entries at all.
+      # (AndroidX's app-scoped DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION
+      # signature permission is not a system permission and grants
+      # nothing external; it is listed for transparency, not failed.)
+      # Fail loudly and list whatever was found so the cause is
+      # named, never guessed.
       - name: Verify zero permissions in merged manifest
         run: |
           MANIFEST=$(find flutter/build/app/intermediates -path "*merged_manifests*debug*AndroidManifest.xml" | head -1)
@@ -84,13 +88,26 @@ jobs:
             exit 1
           fi
           echo "Merged manifest: $MANIFEST"
-          PERMS=$(grep -o 'android\.permission\.[A-Z_]*' "$MANIFEST" | sort -u || true)
-          if [ -n "$PERMS" ]; then
-            echo "::error::Permissions declared in merged manifest (must be zero):"
-            echo "$PERMS"
-            exit 1
-          fi
-          echo "Zero android.permission entries. Guarantee holds."
+          python3 - "$MANIFEST" <<'PYEOF'
+          import sys
+          import xml.etree.ElementTree as ET
+
+          ns = '{http://schemas.android.com/apk/res/android}name'
+          root = ET.parse(sys.argv[1]).getroot()
+          names = []
+          for tag in ('uses-permission', 'uses-permission-sdk-23'):
+              for el in root.iter(tag):
+                  names.append(el.get(ns) or '')
+          print('uses-permission entries in merged manifest:')
+          for n in sorted(set(names)):
+              print(' ', n)
+          system = sorted({n for n in names if n.startswith('android.permission.')})
+          if system:
+              print('::error::System permissions declared in merged manifest (must be zero): '
+                    + ', '.join(system))
+              sys.exit(1)
+          print('Zero android.permission uses-permission entries. Guarantee holds.')
+          PYEOF
 
       - name: Rename APKs to frozen names and checksum
         run: |
