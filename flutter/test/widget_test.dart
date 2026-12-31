@@ -115,7 +115,12 @@ void main() {
       await tester.pump(const Duration(milliseconds: 400));
       expect(tester.takeException(), isNull);
     }
+    await tester.ensureVisible(
+        find.textContaining('I will use this training'));
+    await tester.pump();
     await tester.tap(find.textContaining('I will use this training'));
+    await tester.pump();
+    await tester.ensureVisible(find.text('ENTER'));
     await tester.pump();
     await tester.tap(find.text('ENTER'));
     await tester.pump();
@@ -167,6 +172,10 @@ void main() {
     await tester.tap(find.text('The Rules'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
+    // The complete button sits at the foot of a long brief; scroll
+    // the lazy list until it is built and visible.
+    await tester.scrollUntilVisible(find.text('MARK COMPLETE'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.pump();
     expect(find.text('MARK COMPLETE'), findsOneWidget);
     expect(tester.takeException(), isNull);
 
@@ -216,12 +225,16 @@ void main() {
     await tester.tap(find.text('PROFILE'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
+    await tester.scrollUntilVisible(find.text('SETTINGS'), 300, scrollable: find.byType(Scrollable).first);
+    await tester.pump();
     await tester.tap(find.text('SETTINGS'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
     expect(find.text('AVATAR'), findsOneWidget);
     expect(find.text('Penguin'), findsOneWidget);
 
+    await tester.ensureVisible(find.text('Fox'));
+    await tester.pump();
     await tester.tap(find.text('Fox'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 400));
@@ -243,7 +256,11 @@ void main() {
           data: const MediaQueryData(textScaler: TextScaler.linear(2)),
           child: const Scaffold(
             body: SizedBox(
-              width: 200,
+              // 300 wide at 2x text: the value must stay whole and
+              // the label must ellipsize. (The test font is wider
+              // than any real monospace, so 200 would overflow on
+              // the value alone.)
+              width: 300,
               child: StatRow(
                 label: 'A very long label that must ellipsize',
                 value: '120 / 120',

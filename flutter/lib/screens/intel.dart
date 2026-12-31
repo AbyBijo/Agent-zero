@@ -60,7 +60,7 @@ class CasesScreen extends StatelessWidget {
                         Text(
                           c.title,
                           style: TypeScale.title.copyWith(
-                            color: linkedDone ? Ink.white : Ink.dim,
+                            color: linkedDone ? InkPalette.white : InkPalette.dim,
                           ),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
@@ -68,7 +68,7 @@ class CasesScreen extends StatelessWidget {
                         const SizedBox(height: 3),
                         Text(
                           linkedDone ? c.summary : 'Locked · ${c.year}',
-                          style: TypeScale.bodySmall.copyWith(color: Ink.mid),
+                          style: TypeScale.bodySmall.copyWith(color: InkPalette.mid),
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
@@ -78,7 +78,7 @@ class CasesScreen extends StatelessWidget {
                   const SizedBox(width: 10),
                   Text(
                     c.year,
-                    style: TypeScale.bodySmall.copyWith(color: Ink.dim),
+                    style: TypeScale.bodySmall.copyWith(color: InkPalette.dim),
                     maxLines: 1,
                     softWrap: false,
                   ),
@@ -141,20 +141,20 @@ class CaseDetailScreen extends StatelessWidget {
                     padding:
                         const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Ink.panel,
-                      border: Border.all(color: Ink.rule),
+                      color: InkPalette.panel,
+                      border: Border.all(color: InkPalette.rule),
                     ),
                     child: Text(
                       tag.toUpperCase(),
-                      style: TypeScale.label.copyWith(color: Ink.mid),
+                      style: TypeScale.label.copyWith(color: InkPalette.mid),
                     ),
                   ),
               ],
             ),
           ),
-        Text(c.summary, style: TypeScale.bodyLarge.copyWith(color: Ink.soft)),
+        Text(c.summary, style: TypeScale.bodyLarge.copyWith(color: InkPalette.soft)),
         const SizedBox(height: 18),
-        Text(c.details, style: TypeScale.body.copyWith(color: Ink.soft)),
+        Text(c.details, style: TypeScale.body.copyWith(color: InkPalette.soft)),
         if (c.lessons.isNotEmpty) ...[
           const SizedBox(height: 22),
           const Eyebrow('Lessons for a defender'),
@@ -165,11 +165,11 @@ class CaseDetailScreen extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('▸ ', style: TypeScale.body.copyWith(color: Ink.mid)),
+                  Text('▸ ', style: TypeScale.body.copyWith(color: InkPalette.mid)),
                   Expanded(
                     child: Text(
                       lesson,
-                      style: TypeScale.body.copyWith(color: Ink.soft),
+                      style: TypeScale.body.copyWith(color: InkPalette.soft),
                     ),
                   ),
                 ],
@@ -180,7 +180,7 @@ class CaseDetailScreen extends StatelessWidget {
           const SizedBox(height: 18),
           const Eyebrow('Source'),
           const SizedBox(height: 8),
-          Text(c.source, style: TypeScale.bodySmall.copyWith(color: Ink.dim)),
+          Text(c.source, style: TypeScale.bodySmall.copyWith(color: InkPalette.dim)),
         ],
       ],
     );
@@ -223,7 +223,7 @@ class ResourcesScreen extends StatelessWidget {
         Text(
           'Vetted tools, books, and organisations. Links open in your '
           'own browser — verify before you trust.',
-          style: TypeScale.body.copyWith(color: Ink.mid),
+          style: TypeScale.body.copyWith(color: InkPalette.mid),
         ),
         const SizedBox(height: 18),
         for (final category in categories) ...[
@@ -245,13 +245,13 @@ class ResourcesScreen extends StatelessWidget {
                         const SizedBox(height: 4),
                         Text(
                           r.description,
-                          style: TypeScale.bodySmall.copyWith(color: Ink.mid),
+                          style: TypeScale.bodySmall.copyWith(color: InkPalette.mid),
                         ),
                       ],
                       const SizedBox(height: 6),
                       Text(
                         r.url,
-                        style: TypeScale.bodySmall.copyWith(color: Ink.dim),
+                        style: TypeScale.bodySmall.copyWith(color: InkPalette.dim),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),

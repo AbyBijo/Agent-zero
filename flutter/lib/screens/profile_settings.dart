@@ -50,7 +50,7 @@ class ProfileScreen extends StatelessWidget {
                         state.userAge == null
                             ? state.rank
                             : '${state.rank} · Age ${state.userAge} · display only',
-                        style: TypeScale.bodySmall.copyWith(color: Ink.mid),
+                        style: TypeScale.bodySmall.copyWith(color: InkPalette.mid),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -59,7 +59,7 @@ class ProfileScreen extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         'Clearance $pct%',
-                        style: TypeScale.bodySmall.copyWith(color: Ink.mid),
+                        style: TypeScale.bodySmall.copyWith(color: InkPalette.mid),
                       ),
                     ],
                   ),
@@ -125,7 +125,7 @@ class ProfileScreen extends StatelessWidget {
                     Text(
                       '${content.chapters.where(state.chapterComplete).length} / ${content.chapters.length}',
                       style: TypeScale.body.copyWith(
-                        color: Ink.mid,
+                        color: InkPalette.mid,
                         fontWeight: FontWeight.bold,
                       ),
                       maxLines: 1,
@@ -149,9 +149,9 @@ class ProfileScreen extends StatelessWidget {
                     final earned = state.chapterComplete(chapter);
                     return Container(
                       decoration: BoxDecoration(
-                        color: earned ? Ink.panelHi : Ink.panel,
+                        color: earned ? InkPalette.panelHi : InkPalette.panel,
                         border: Border.all(
-                          color: earned ? Ink.soft : Ink.hairline,
+                          color: earned ? InkPalette.soft : InkPalette.hairline,
                         ),
                       ),
                       alignment: Alignment.center,
@@ -161,14 +161,14 @@ class ProfileScreen extends StatelessWidget {
                           Text(
                             earned ? chapter.glyph : '□',
                             style: TypeScale.headlineSmall.copyWith(
-                              color: earned ? Ink.white : Ink.dim,
+                              color: earned ? InkPalette.white : InkPalette.dim,
                             ),
                           ),
                           const SizedBox(height: 2),
                           Text(
                             chapter.code,
                             style: TypeScale.label.copyWith(
-                              color: earned ? Ink.soft : Ink.dim,
+                              color: earned ? InkPalette.soft : InkPalette.dim,
                               fontSize: 8,
                             ),
                             maxLines: 1,
@@ -223,7 +223,7 @@ class _CertificatePanel extends StatelessWidget {
   Widget build(BuildContext context) {
     final unlocked = state.certificateUnlocked;
     return Panel(
-      borderColor: unlocked ? Ink.soft : Ink.hairline,
+      borderColor: unlocked ? InkPalette.soft : InkPalette.hairline,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -233,7 +233,7 @@ class _CertificatePanel extends StatelessWidget {
               Text(
                 unlocked ? 'UNLOCKED' : 'LOCKED',
                 style: TypeScale.label.copyWith(
-                  color: unlocked ? Ink.white : Ink.dim,
+                  color: unlocked ? InkPalette.white : InkPalette.dim,
                 ),
                 maxLines: 1,
                 softWrap: false,
@@ -245,7 +245,7 @@ class _CertificatePanel extends StatelessWidget {
             Text(
               'Agent Zero OPSEC Course complete. Your certificate is a '
               'self-paced, on-device completion record.',
-              style: TypeScale.body.copyWith(color: Ink.soft),
+              style: TypeScale.body.copyWith(color: InkPalette.soft),
             ),
             const SizedBox(height: 14),
             PrimaryButton(
@@ -339,7 +339,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         content: Text(
           'Progress, notes, bookmarks, and settings on this device '
           'will be erased. This cannot be undone.',
-          style: TypeScale.body.copyWith(color: Ink.soft),
+          style: TypeScale.body.copyWith(color: InkPalette.soft),
         ),
         actions: [
           GhostButton(
@@ -389,7 +389,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const Expanded(child: Eyebrow('Avatar')),
                   Text(
                     selected.name.toUpperCase(),
-                    style: TypeScale.label.copyWith(color: Ink.soft),
+                    style: TypeScale.label.copyWith(color: InkPalette.soft),
                     maxLines: 1,
                     softWrap: false,
                   ),
@@ -399,7 +399,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               Text(
                 'Inbuilt origami animals. No upload, no account — '
                 'your choice stays on this device.',
-                style: TypeScale.bodySmall.copyWith(color: Ink.mid),
+                style: TypeScale.bodySmall.copyWith(color: InkPalette.mid),
               ),
               const SizedBox(height: 16),
               GridView.builder(
@@ -430,7 +430,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         Text(
                           avatar.name,
                           style: TypeScale.bodySmall.copyWith(
-                            color: isSelected ? Ink.white : Ink.dim,
+                            color: isSelected ? InkPalette.white : InkPalette.dim,
                             fontWeight: isSelected
                                 ? FontWeight.bold
                                 : FontWeight.normal,
@@ -500,7 +500,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 reduceMotion: state.reduceMotion,
                 onChanged: state.setScanlines,
               ),
-              const Divider(height: 1, color: Ink.hairline),
+              const Divider(height: 1, color: InkPalette.hairline),
               _ToggleRow(
                 label: 'Reduce motion',
                 detail: 'Fades only, instant jumps, no travel',
@@ -521,14 +521,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 reduceMotion: state.reduceMotion,
                 onTap: () => nav.push(const AppRoute(RouteKind.about)),
               ),
-              const Divider(height: 1, color: Ink.hairline),
+              const Divider(height: 1, color: InkPalette.hairline),
               _NavRow(
                 label: 'About the developer',
                 reduceMotion: state.reduceMotion,
                 onTap: () =>
                     nav.push(const AppRoute(RouteKind.aboutDeveloper)),
               ),
-              const Divider(height: 1, color: Ink.hairline),
+              const Divider(height: 1, color: InkPalette.hairline),
               _NavRow(
                 label: 'Replay guided tour',
                 reduceMotion: state.reduceMotion,
@@ -539,7 +539,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
         ),
         const SizedBox(height: 16),
         Panel(
-          borderColor: Ink.rule,
+          borderColor: InkPalette.rule,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -549,7 +549,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 'Everything Agent-0 knows lives in this app\'s private '
                 'storage. Wiping erases progress, notes, bookmarks, '
                 'and settings from this device.',
-                style: TypeScale.body.copyWith(color: Ink.soft),
+                style: TypeScale.body.copyWith(color: InkPalette.soft),
               ),
               const SizedBox(height: 14),
               GhostButton(
@@ -563,10 +563,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
         if (state.lastSaveError != null) ...[
           const SizedBox(height: 16),
           Panel(
-            borderColor: Ink.warning,
+            borderColor: InkPalette.warning,
             child: Text(
               state.lastSaveError!,
-              style: TypeScale.body.copyWith(color: Ink.warning),
+              style: TypeScale.body.copyWith(color: InkPalette.warning),
             ),
           ),
         ],
@@ -608,7 +608,7 @@ class _ToggleRow extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     detail,
-                    style: TypeScale.bodySmall.copyWith(color: Ink.mid),
+                    style: TypeScale.bodySmall.copyWith(color: InkPalette.mid),
                   ),
                 ],
               ),
@@ -620,8 +620,8 @@ class _ToggleRow extends StatelessWidget {
               width: 48,
               height: 26,
               decoration: BoxDecoration(
-                color: value ? Ink.white : Ink.panelHi,
-                border: Border.all(color: value ? Ink.white : Ink.rule),
+                color: value ? InkPalette.white : InkPalette.panelHi,
+                border: Border.all(color: value ? InkPalette.white : InkPalette.rule),
               ),
               child: AnimatedAlign(
                 duration: reduceMotion ? Duration.zero : Motion.fast,
@@ -632,7 +632,7 @@ class _ToggleRow extends StatelessWidget {
                   width: 20,
                   height: 20,
                   margin: const EdgeInsets.all(2),
-                  color: value ? Ink.black : Ink.dim,
+                  color: value ? InkPalette.black : InkPalette.dim,
                 ),
               ),
             ),
@@ -671,7 +671,7 @@ class _NavRow extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            Text('▸', style: TypeScale.body.copyWith(color: Ink.dim)),
+            Text('▸', style: TypeScale.body.copyWith(color: InkPalette.dim)),
           ],
         ),
       ),
@@ -704,13 +704,13 @@ class AboutScreen extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 "You don't talk about this.",
-                style: TypeScale.headlineSmall.copyWith(color: Ink.soft),
+                style: TypeScale.headlineSmall.copyWith(color: InkPalette.soft),
               ),
               const SizedBox(height: 12),
               Text(
                 'Everything else in the app is a practice, a checklist, '
                 'or a caution — not another rule.',
-                style: TypeScale.body.copyWith(color: Ink.mid),
+                style: TypeScale.body.copyWith(color: InkPalette.mid),
               ),
             ],
           ),
@@ -727,7 +727,7 @@ class AboutScreen extends StatelessWidget {
                 'order, scenario drills under pressure, documented '
                 'cases, and a final exam. It teaches defence — '
                 'deciding deliberately who gets to know what.',
-                style: TypeScale.body.copyWith(color: Ink.soft),
+                style: TypeScale.body.copyWith(color: InkPalette.soft),
               ),
               const SizedBox(height: 14),
               StatRow(label: 'Chapters', value: '${c.chapters.length}'),
@@ -758,7 +758,7 @@ class AboutScreen extends StatelessWidget {
                 'from Settings at any time. External references open '
                 'in your own browser so you can verify before you '
                 'trust.',
-                style: TypeScale.body.copyWith(color: Ink.soft),
+                style: TypeScale.body.copyWith(color: InkPalette.soft),
               ),
             ],
           ),
@@ -809,13 +809,13 @@ class AboutDeveloperScreen extends StatelessWidget {
                 'developer. BCA Honours student at Mar Augustinos '
                 'College, Ramapuram, under Mahatma Gandhi University, '
                 'Kottayam.',
-                style: TypeScale.body.copyWith(color: Ink.soft),
+                style: TypeScale.body.copyWith(color: InkPalette.soft),
               ),
               const SizedBox(height: 12),
               Text(
                 'Builds software offline first, private by default, '
                 'and honest about what it can and cannot do.',
-                style: TypeScale.body.copyWith(color: Ink.mid),
+                style: TypeScale.body.copyWith(color: InkPalette.mid),
               ),
             ],
           ),

@@ -18,7 +18,7 @@ class AsciiBar extends StatelessWidget {
     final filled = (fraction.clamp(0.0, 1.0) * cells).round();
     return Text(
       '▰' * filled + '▱' * (cells - filled),
-      style: TypeScale.body.copyWith(color: Ink.soft, letterSpacing: 1),
+      style: TypeScale.body.copyWith(color: InkPalette.soft, letterSpacing: 1),
       maxLines: 1,
       softWrap: false,
     );
@@ -119,7 +119,7 @@ class HomeScreen extends StatelessWidget {
                         state.certificateUnlocked
                             ? 'Every brief is complete and the final exam is passed. Your certificate waits on your profile.'
                             : 'Every brief is complete. The final exam and certificate wait on your profile.',
-                        style: TypeScale.body.copyWith(color: Ink.soft),
+                        style: TypeScale.body.copyWith(color: InkPalette.soft),
                       ),
                     ],
                   ),
@@ -130,7 +130,7 @@ class HomeScreen extends StatelessWidget {
                   onTap: () =>
                       nav.openBrief(nextBrief.chapterId, nextBrief.id),
                   child: Panel(
-                    borderColor: Ink.rule,
+                    borderColor: InkPalette.rule,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
@@ -147,12 +147,12 @@ class HomeScreen extends StatelessWidget {
                         const SizedBox(height: 6),
                         Text(
                           nextBrief.summary,
-                          style: TypeScale.body.copyWith(color: Ink.mid),
+                          style: TypeScale.body.copyWith(color: InkPalette.mid),
                         ),
                         const SizedBox(height: 12),
                         Text(
                           '${nextBrief.minutes} MIN  ▸',
-                          style: TypeScale.label.copyWith(color: Ink.soft),
+                          style: TypeScale.label.copyWith(color: InkPalette.soft),
                         ),
                       ],
                     ),
@@ -171,7 +171,7 @@ class HomeScreen extends StatelessWidget {
                 const SizedBox(height: 8),
                 Text(
                   "You don't talk about this.",
-                  style: TypeScale.title.copyWith(color: Ink.soft),
+                  style: TypeScale.title.copyWith(color: InkPalette.soft),
                 ),
               ],
             ),
@@ -180,20 +180,20 @@ class HomeScreen extends StatelessWidget {
         if (state.lastSaveError != null) ...[
           const SizedBox(height: 16),
           Panel(
-            borderColor: Ink.warning,
+            borderColor: InkPalette.warning,
             child: Text(
               state.lastSaveError!,
-              style: TypeScale.body.copyWith(color: Ink.warning),
+              style: TypeScale.body.copyWith(color: InkPalette.warning),
             ),
           ),
         ],
         if (state.loadNotice != null) ...[
           const SizedBox(height: 16),
           Panel(
-            borderColor: Ink.warning,
+            borderColor: InkPalette.warning,
             child: Text(
               state.loadNotice!,
-              style: TypeScale.body.copyWith(color: Ink.warning),
+              style: TypeScale.body.copyWith(color: InkPalette.warning),
             ),
           ),
         ],
@@ -233,7 +233,7 @@ class SectionEntry extends StatelessWidget {
               width: 34,
               child: Text(
                 glyph,
-                style: TypeScale.headlineSmall.copyWith(color: Ink.soft),
+                style: TypeScale.headlineSmall.copyWith(color: InkPalette.soft),
                 textAlign: TextAlign.center,
               ),
             ),
@@ -251,7 +251,7 @@ class SectionEntry extends StatelessWidget {
                   const SizedBox(height: 3),
                   Text(
                     detail,
-                    style: TypeScale.bodySmall.copyWith(color: Ink.mid),
+                    style: TypeScale.bodySmall.copyWith(color: InkPalette.mid),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -259,7 +259,7 @@ class SectionEntry extends StatelessWidget {
               ),
             ),
             const SizedBox(width: 8),
-            Text('▸', style: TypeScale.body.copyWith(color: Ink.dim)),
+            Text('▸', style: TypeScale.body.copyWith(color: InkPalette.dim)),
           ],
         ),
       ),
@@ -423,7 +423,7 @@ class SectionPlaceholderScreen extends StatelessWidget {
           reduceMotion: state.reduceMotion,
         ),
         Panel(
-          child: Text(detail, style: TypeScale.body.copyWith(color: Ink.soft)),
+          child: Text(detail, style: TypeScale.body.copyWith(color: InkPalette.soft)),
         ),
       ],
     );

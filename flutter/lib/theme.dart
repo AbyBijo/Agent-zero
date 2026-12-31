@@ -5,7 +5,7 @@ import 'package:flutter/services.dart';
 /// No hue is permitted anywhere in the app; emphasis is carried by
 /// luminance, weight, spacing and motion instead of colour.
 /// Yellow is reserved for warnings, red for genuine danger only.
-abstract final class Ink {
+abstract final class InkPalette {
   static const Color black = Color(0xFF000000);
   static const Color voidBlack = Color(0xFF050505);
   static const Color panel = Color(0xFF0A0A0A);
@@ -57,7 +57,7 @@ abstract final class TypeScale {
     fontSize: 34,
     height: 40 / 34,
     letterSpacing: 2,
-    color: Ink.white,
+    color: InkPalette.white,
   );
   static const TextStyle headline = TextStyle(
     fontFamily: family,
@@ -65,7 +65,7 @@ abstract final class TypeScale {
     fontSize: 22,
     height: 28 / 22,
     letterSpacing: 1.5,
-    color: Ink.white,
+    color: InkPalette.white,
   );
   static const TextStyle headlineSmall = TextStyle(
     fontFamily: family,
@@ -73,7 +73,7 @@ abstract final class TypeScale {
     fontSize: 18,
     height: 24 / 18,
     letterSpacing: 1,
-    color: Ink.white,
+    color: InkPalette.white,
   );
   static const TextStyle title = TextStyle(
     fontFamily: family,
@@ -81,28 +81,28 @@ abstract final class TypeScale {
     fontSize: 15,
     height: 21 / 15,
     letterSpacing: 0.8,
-    color: Ink.white,
+    color: InkPalette.white,
   );
   static const TextStyle bodyLarge = TextStyle(
     fontFamily: family,
     fontSize: 14,
     height: 23 / 14,
     letterSpacing: 0.2,
-    color: Ink.white,
+    color: InkPalette.white,
   );
   static const TextStyle body = TextStyle(
     fontFamily: family,
     fontSize: 13,
     height: 21 / 13,
     letterSpacing: 0.2,
-    color: Ink.white,
+    color: InkPalette.white,
   );
   static const TextStyle bodySmall = TextStyle(
     fontFamily: family,
     fontSize: 11.5,
     height: 17 / 11.5,
     letterSpacing: 0.4,
-    color: Ink.white,
+    color: InkPalette.white,
   );
   static const TextStyle label = TextStyle(
     fontFamily: family,
@@ -110,31 +110,31 @@ abstract final class TypeScale {
     fontSize: 10,
     height: 14 / 10,
     letterSpacing: 1.6,
-    color: Ink.white,
+    color: InkPalette.white,
   );
 }
 
 ThemeData buildAgent0Theme() {
   const scheme = ColorScheme.dark(
-    primary: Ink.white,
-    onPrimary: Ink.black,
-    secondary: Ink.soft,
-    onSecondary: Ink.black,
-    surface: Ink.panel,
-    onSurface: Ink.white,
-    surfaceContainerHighest: Ink.panelHi,
-    onSurfaceVariant: Ink.mid,
-    outline: Ink.rule,
-    outlineVariant: Ink.hairline,
-    error: Ink.white,
-    onError: Ink.black,
+    primary: InkPalette.white,
+    onPrimary: InkPalette.black,
+    secondary: InkPalette.soft,
+    onSecondary: InkPalette.black,
+    surface: InkPalette.panel,
+    onSurface: InkPalette.white,
+    surfaceContainerHighest: InkPalette.panelHi,
+    onSurfaceVariant: InkPalette.mid,
+    outline: InkPalette.rule,
+    outlineVariant: InkPalette.hairline,
+    error: InkPalette.white,
+    onError: InkPalette.black,
   );
   return ThemeData(
     useMaterial3: true,
     brightness: Brightness.dark,
     colorScheme: scheme,
-    scaffoldBackgroundColor: Ink.black,
-    canvasColor: Ink.black,
+    scaffoldBackgroundColor: InkPalette.black,
+    canvasColor: InkPalette.black,
     fontFamily: TypeScale.family,
     // No blue overlay, ever: no splash, no highlight, no focus ring.
     splashFactory: NoSplash.splashFactory,
@@ -142,48 +142,48 @@ ThemeData buildAgent0Theme() {
     hoverColor: Colors.transparent,
     focusColor: Colors.transparent,
     textSelectionTheme: const TextSelectionThemeData(
-      cursorColor: Ink.white,
-      selectionColor: Ink.rule,
-      selectionHandleColor: Ink.white,
+      cursorColor: InkPalette.white,
+      selectionColor: InkPalette.rule,
+      selectionHandleColor: InkPalette.white,
     ),
     inputDecorationTheme: const InputDecorationThemeData(
       filled: true,
-      fillColor: Ink.panel,
+      fillColor: InkPalette.panel,
       hintStyle: TextStyle(
         fontFamily: TypeScale.family,
         fontSize: 13,
-        color: Ink.dim,
+        color: InkPalette.dim,
       ),
       enabledBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: Ink.rule),
+        borderSide: BorderSide(color: InkPalette.rule),
         borderRadius: BorderRadius.zero,
       ),
       focusedBorder: OutlineInputBorder(
-        borderSide: BorderSide(color: Ink.soft),
+        borderSide: BorderSide(color: InkPalette.soft),
         borderRadius: BorderRadius.zero,
       ),
       border: OutlineInputBorder(
-        borderSide: BorderSide(color: Ink.rule),
+        borderSide: BorderSide(color: InkPalette.rule),
         borderRadius: BorderRadius.zero,
       ),
     ),
     snackBarTheme: const SnackBarThemeData(
-      backgroundColor: Ink.panelHi,
+      backgroundColor: InkPalette.panelHi,
       contentTextStyle: TextStyle(
         fontFamily: TypeScale.family,
         fontSize: 13,
-        color: Ink.white,
+        color: InkPalette.white,
       ),
       shape: RoundedRectangleBorder(
-        side: BorderSide(color: Ink.rule),
+        side: BorderSide(color: InkPalette.rule),
         borderRadius: BorderRadius.zero,
       ),
       behavior: SnackBarBehavior.floating,
     ),
     dialogTheme: const DialogThemeData(
-      backgroundColor: Ink.panel,
+      backgroundColor: InkPalette.panel,
       shape: RoundedRectangleBorder(
-        side: BorderSide(color: Ink.rule),
+        side: BorderSide(color: InkPalette.rule),
         borderRadius: BorderRadius.zero,
       ),
     ),
@@ -192,8 +192,8 @@ ThemeData buildAgent0Theme() {
 
 /// Black system bars with light icons, matching the native app.
 const SystemUiOverlayStyle agent0SystemUi = SystemUiOverlayStyle(
-  statusBarColor: Ink.black,
+  statusBarColor: InkPalette.black,
   statusBarIconBrightness: Brightness.light,
-  systemNavigationBarColor: Ink.black,
+  systemNavigationBarColor: InkPalette.black,
   systemNavigationBarIconBrightness: Brightness.light,
 );

@@ -16,7 +16,7 @@ class Panel extends StatelessWidget {
     super.key,
     required this.child,
     this.padding = const EdgeInsets.all(16),
-    this.borderColor = Ink.hairline,
+    this.borderColor = InkPalette.hairline,
   });
 
   @override
@@ -24,7 +24,7 @@ class Panel extends StatelessWidget {
     return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: Ink.panel,
+        color: InkPalette.panel,
         border: Border.all(color: borderColor),
       ),
       child: child,
@@ -35,7 +35,7 @@ class Panel extends StatelessWidget {
 class Eyebrow extends StatelessWidget {
   final String text;
   final Color color;
-  const Eyebrow(this.text, {super.key, this.color = Ink.dim});
+  const Eyebrow(this.text, {super.key, this.color = InkPalette.dim});
 
   @override
   Widget build(BuildContext context) {
@@ -66,7 +66,7 @@ class _DashPainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Ink.rule
+      ..color = InkPalette.rule
       ..strokeWidth = 1;
     const dash = 5.0;
     const gap = 4.0;
@@ -163,8 +163,8 @@ class PrimaryButton extends StatelessWidget {
         width: double.infinity,
         padding: const EdgeInsets.symmetric(vertical: 15, horizontal: 16),
         decoration: BoxDecoration(
-          color: enabled ? Ink.white : Ink.panelHi,
-          border: Border.all(color: enabled ? Ink.white : Ink.rule),
+          color: enabled ? InkPalette.white : InkPalette.panelHi,
+          border: Border.all(color: enabled ? InkPalette.white : InkPalette.rule),
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -175,7 +175,7 @@ class PrimaryButton extends StatelessWidget {
                 height: 14,
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
-                  color: Ink.black,
+                  color: InkPalette.black,
                 ),
               ),
               const SizedBox(width: 10),
@@ -184,7 +184,7 @@ class PrimaryButton extends StatelessWidget {
               child: Text(
                 label.toUpperCase(),
                 style: TypeScale.label.copyWith(
-                  color: enabled ? Ink.black : Ink.dim,
+                  color: enabled ? InkPalette.black : InkPalette.dim,
                   fontSize: 12,
                 ),
                 maxLines: 1,
@@ -219,12 +219,12 @@ class GhostButton extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 16),
         decoration: BoxDecoration(
-          color: Ink.panel,
-          border: Border.all(color: Ink.rule),
+          color: InkPalette.panel,
+          border: Border.all(color: InkPalette.rule),
         ),
         child: Text(
           label.toUpperCase(),
-          style: TypeScale.label.copyWith(color: Ink.soft, fontSize: 11),
+          style: TypeScale.label.copyWith(color: InkPalette.soft, fontSize: 11),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           textAlign: TextAlign.center,
@@ -246,7 +246,7 @@ class StatRow extends StatelessWidget {
     super.key,
     required this.label,
     required this.value,
-    this.valueColor = Ink.white,
+    this.valueColor = InkPalette.white,
   });
 
   @override
@@ -258,7 +258,7 @@ class StatRow extends StatelessWidget {
           Expanded(
             child: Text(
               label,
-              style: TypeScale.body.copyWith(color: Ink.mid),
+              style: TypeScale.body.copyWith(color: InkPalette.mid),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
@@ -366,7 +366,7 @@ class _ScanlinePainter extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final paint = Paint()
-      ..color = Ink.scan
+      ..color = InkPalette.scan
       ..strokeWidth = 1;
     for (var y = 0.0; y < size.height; y += 3) {
       canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
@@ -393,7 +393,7 @@ class AgentScaffold extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: Ink.black,
+      backgroundColor: InkPalette.black,
       body: Stack(
         children: [
           SafeArea(child: child),
@@ -437,8 +437,8 @@ class ScreenHeader extends StatelessWidget {
                 width: 40,
                 height: 40,
                 decoration: BoxDecoration(
-                  color: Ink.panel,
-                  border: Border.all(color: Ink.rule),
+                  color: InkPalette.panel,
+                  border: Border.all(color: InkPalette.rule),
                 ),
                 alignment: Alignment.center,
                 child: const Text(
@@ -446,7 +446,7 @@ class ScreenHeader extends StatelessWidget {
                   style: TextStyle(
                     fontFamily: TypeScale.family,
                     fontSize: 17,
-                    color: Ink.white,
+                    color: InkPalette.white,
                   ),
                 ),
               ),

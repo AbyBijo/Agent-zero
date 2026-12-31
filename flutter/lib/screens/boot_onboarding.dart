@@ -41,20 +41,20 @@ class BootScreen extends StatelessWidget {
                   height: 22,
                   child: CircularProgressIndicator(
                     strokeWidth: 2,
-                    color: Ink.white,
+                    color: InkPalette.white,
                   ),
                 ),
                 const SizedBox(height: 16),
                 Text(
                   'Loading curriculum…',
-                  style: TypeScale.bodySmall.copyWith(color: Ink.mid),
+                  style: TypeScale.bodySmall.copyWith(color: InkPalette.mid),
                 ),
               ] else ...[
                 Panel(
-                  borderColor: Ink.warning,
+                  borderColor: InkPalette.warning,
                   child: Text(
                     error!,
-                    style: TypeScale.body.copyWith(color: Ink.warning),
+                    style: TypeScale.body.copyWith(color: InkPalette.warning),
                   ),
                 ),
                 const SizedBox(height: 18),
@@ -96,10 +96,10 @@ class _SigilPainter extends CustomPainter {
     // Design space 108x108, as the vector drawable.
     canvas.scale(size.width / 108);
     final stroke = Paint()
-      ..color = Ink.white
+      ..color = InkPalette.white
       ..style = PaintingStyle.stroke
       ..strokeJoin = StrokeJoin.round;
-    final fill = Paint()..color = Ink.white;
+    final fill = Paint()..color = InkPalette.white;
 
     canvas.drawCircle(
       const Offset(54, 54),
@@ -277,7 +277,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 const Spacer(),
                 Text(
                   '${_page + 1} / ${pages.length}',
-                  style: TypeScale.bodySmall.copyWith(color: Ink.dim),
+                  style: TypeScale.bodySmall.copyWith(color: InkPalette.dim),
                 ),
               ],
             ),
@@ -309,13 +309,13 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     key: ValueKey(_page),
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Eyebrow(page.eyebrow, color: Ink.soft),
+                      Eyebrow(page.eyebrow, color: InkPalette.soft),
                       const SizedBox(height: 12),
                       Text(page.title, style: TypeScale.display),
                       const SizedBox(height: 18),
                       Text(
                         page.body,
-                        style: TypeScale.bodyLarge.copyWith(color: Ink.soft),
+                        style: TypeScale.bodyLarge.copyWith(color: InkPalette.soft),
                       ),
                       const SizedBox(height: 24),
                       for (final bullet in page.bullets)
@@ -326,12 +326,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             children: [
                               Text(
                                 '▸ ',
-                                style: TypeScale.body.copyWith(color: Ink.mid),
+                                style: TypeScale.body.copyWith(color: InkPalette.mid),
                               ),
                               Expanded(
                                 child: Text(
                                   bullet,
-                                  style: TypeScale.body.copyWith(color: Ink.soft),
+                                  style: TypeScale.body.copyWith(color: InkPalette.soft),
                                 ),
                               ),
                             ],
@@ -364,9 +364,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                   height: 22,
                                   decoration: BoxDecoration(
                                     color: _acknowledged
-                                        ? Ink.white
-                                        : Ink.panel,
-                                    border: Border.all(color: Ink.rule),
+                                        ? InkPalette.white
+                                        : InkPalette.panel,
+                                    border: Border.all(color: InkPalette.rule),
                                   ),
                                   alignment: Alignment.center,
                                   child: _acknowledged
@@ -376,7 +376,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                             fontFamily: TypeScale.family,
                                             fontSize: 14,
                                             fontWeight: FontWeight.bold,
-                                            color: Ink.black,
+                                            color: InkPalette.black,
                                           ),
                                         )
                                       : null,
@@ -387,7 +387,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                                     'I will use this training defensively — to protect '
                                     'myself and others, not to harm, deceive, or break '
                                     'the law.',
-                                    style: TypeScale.body.copyWith(color: Ink.soft),
+                                    style: TypeScale.body.copyWith(color: InkPalette.soft),
                                   ),
                                 ),
                               ],

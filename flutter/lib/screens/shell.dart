@@ -253,8 +253,8 @@ class _TerminalBottomBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       decoration: const BoxDecoration(
-        color: Ink.voidBlack,
-        border: Border(top: BorderSide(color: Ink.hairline)),
+        color: InkPalette.voidBlack,
+        border: Border(top: BorderSide(color: InkPalette.hairline)),
       ),
       child: SafeArea(
         top: false,
@@ -271,7 +271,7 @@ class _TerminalBottomBar extends StatelessWidget {
                     decoration: BoxDecoration(
                       border: Border(
                         top: BorderSide(
-                          color: t == tab ? Ink.white : Colors.transparent,
+                          color: t == tab ? InkPalette.white : Colors.transparent,
                           width: 2,
                         ),
                       ),
@@ -284,14 +284,14 @@ class _TerminalBottomBar extends StatelessWidget {
                           style: TextStyle(
                             fontFamily: TypeScale.family,
                             fontSize: 17,
-                            color: t == tab ? Ink.white : Ink.dim,
+                            color: t == tab ? InkPalette.white : InkPalette.dim,
                           ),
                         ),
                         const SizedBox(height: 3),
                         Text(
                           t.label.toUpperCase(),
                           style: TypeScale.label.copyWith(
-                            color: t == tab ? Ink.white : Ink.dim,
+                            color: t == tab ? InkPalette.white : InkPalette.dim,
                             fontSize: 9,
                           ),
                           maxLines: 1,
@@ -345,7 +345,7 @@ class _TourOverlay extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 84),
             child: Panel(
-              borderColor: Ink.rule,
+              borderColor: InkPalette.rule,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.start,
@@ -363,7 +363,7 @@ class _TourOverlay extends StatelessWidget {
                         onTap: skip,
                         child: Text(
                           'SKIP',
-                          style: TypeScale.label.copyWith(color: Ink.mid),
+                          style: TypeScale.label.copyWith(color: InkPalette.mid),
                         ),
                       ),
                     ],
@@ -373,7 +373,7 @@ class _TourOverlay extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     step.text,
-                    style: TypeScale.body.copyWith(color: Ink.soft),
+                    style: TypeScale.body.copyWith(color: InkPalette.soft),
                   ),
                   const SizedBox(height: 16),
                   PrimaryButton(

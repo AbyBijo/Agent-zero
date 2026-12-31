@@ -47,7 +47,7 @@ class ChaptersScreen extends StatelessWidget {
                         Text(
                           chapter.glyph,
                           style:
-                              TypeScale.headlineSmall.copyWith(color: Ink.soft),
+                              TypeScale.headlineSmall.copyWith(color: InkPalette.soft),
                         ),
                         const SizedBox(width: 12),
                         Expanded(
@@ -70,7 +70,7 @@ class ChaptersScreen extends StatelessWidget {
                         Text(
                           '$done/$total',
                           style: TypeScale.body.copyWith(
-                            color: done == total ? Ink.white : Ink.mid,
+                            color: done == total ? InkPalette.white : InkPalette.mid,
                             fontWeight: FontWeight.bold,
                           ),
                           maxLines: 1,
@@ -81,7 +81,7 @@ class ChaptersScreen extends StatelessWidget {
                     const SizedBox(height: 8),
                     Text(
                       chapter.tagline,
-                      style: TypeScale.bodySmall.copyWith(color: Ink.mid),
+                      style: TypeScale.bodySmall.copyWith(color: InkPalette.mid),
                     ),
                     const SizedBox(height: 10),
                     AsciiBar(
@@ -137,7 +137,7 @@ class ChapterDetailScreen extends StatelessWidget {
               children: [
                 Text(
                   chapter.tagline,
-                  style: TypeScale.body.copyWith(color: Ink.soft),
+                  style: TypeScale.body.copyWith(color: InkPalette.soft),
                 ),
                 const SizedBox(height: 10),
                 StatRow(
@@ -187,7 +187,7 @@ class ChapterDetailScreen extends StatelessWidget {
                 }
               },
               child: Panel(
-                borderColor: isDone ? Ink.rule : Ink.hairline,
+                borderColor: isDone ? InkPalette.rule : InkPalette.hairline,
                 child: Row(
                   children: [
                     SizedBox(
@@ -196,8 +196,8 @@ class ChapterDetailScreen extends StatelessWidget {
                         isDone ? '✓' : (accessible ? '▸' : '▢'),
                         style: TypeScale.title.copyWith(
                           color: isDone
-                              ? Ink.white
-                              : (accessible ? Ink.soft : Ink.dim),
+                              ? InkPalette.white
+                              : (accessible ? InkPalette.soft : InkPalette.dim),
                         ),
                         textAlign: TextAlign.center,
                       ),
@@ -210,7 +210,7 @@ class ChapterDetailScreen extends StatelessWidget {
                           Text(
                             brief.title,
                             style: TypeScale.title.copyWith(
-                              color: accessible ? Ink.white : Ink.dim,
+                              color: accessible ? InkPalette.white : InkPalette.dim,
                             ),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
@@ -220,7 +220,7 @@ class ChapterDetailScreen extends StatelessWidget {
                             accessible
                                 ? brief.summary
                                 : 'Locked · ${brief.minutes} min',
-                            style: TypeScale.bodySmall.copyWith(color: Ink.mid),
+                            style: TypeScale.bodySmall.copyWith(color: InkPalette.mid),
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
                           ),
@@ -230,7 +230,7 @@ class ChapterDetailScreen extends StatelessWidget {
                     const SizedBox(width: 8),
                     Text(
                       '${brief.minutes}m',
-                      style: TypeScale.bodySmall.copyWith(color: Ink.dim),
+                      style: TypeScale.bodySmall.copyWith(color: InkPalette.dim),
                       maxLines: 1,
                       softWrap: false,
                     ),
@@ -352,14 +352,14 @@ class _BriefScreenState extends State<BriefScreen> {
             if (isDone)
               Text(
                 '✓ COMPLETE',
-                style: TypeScale.label.copyWith(color: Ink.soft),
+                style: TypeScale.label.copyWith(color: InkPalette.soft),
               ),
           ],
         ),
         const SizedBox(height: 18),
         Text(
           brief.summary,
-          style: TypeScale.bodyLarge.copyWith(color: Ink.soft),
+          style: TypeScale.bodyLarge.copyWith(color: InkPalette.soft),
         ),
         const SizedBox(height: 20),
         for (final block in brief.blocks) ...[
@@ -375,7 +375,7 @@ class _BriefScreenState extends State<BriefScreen> {
         _BriefSection(
           title: 'Cautions',
           items: brief.cautions,
-          accent: Ink.warning,
+          accent: InkPalette.warning,
         ),
         if (brief.references.isNotEmpty) ...[
           const SizedBox(height: 6),
@@ -397,13 +397,13 @@ class _BriefScreenState extends State<BriefScreen> {
                         const SizedBox(height: 4),
                         Text(
                           ref.note,
-                          style: TypeScale.bodySmall.copyWith(color: Ink.mid),
+                          style: TypeScale.bodySmall.copyWith(color: InkPalette.mid),
                         ),
                       ],
                       const SizedBox(height: 6),
                       Text(
                         ref.url,
-                        style: TypeScale.bodySmall.copyWith(color: Ink.dim),
+                        style: TypeScale.bodySmall.copyWith(color: InkPalette.dim),
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
@@ -457,7 +457,7 @@ class _BriefSection extends StatelessWidget {
   const _BriefSection({
     required this.title,
     required this.items,
-    this.accent = Ink.soft,
+    this.accent = InkPalette.soft,
   });
 
   @override
@@ -476,11 +476,11 @@ class _BriefSection extends StatelessWidget {
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('▸ ', style: TypeScale.body.copyWith(color: Ink.mid)),
+                  Text('▸ ', style: TypeScale.body.copyWith(color: InkPalette.mid)),
                   Expanded(
                     child: Text(
                       item,
-                      style: TypeScale.body.copyWith(color: Ink.soft),
+                      style: TypeScale.body.copyWith(color: InkPalette.soft),
                     ),
                   ),
                 ],
@@ -514,11 +514,11 @@ class _BlockView extends StatelessWidget {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('▸ ', style: TypeScale.body.copyWith(color: Ink.mid)),
+                    Text('▸ ', style: TypeScale.body.copyWith(color: InkPalette.mid)),
                     Expanded(
                       child: Text(
                         item,
-                        style: TypeScale.body.copyWith(color: Ink.soft),
+                        style: TypeScale.body.copyWith(color: InkPalette.soft),
                       ),
                     ),
                   ],
@@ -540,13 +540,13 @@ class _BlockView extends StatelessWidget {
                       width: 30,
                       child: Text(
                         '${i + 1}.',
-                        style: TypeScale.body.copyWith(color: Ink.mid),
+                        style: TypeScale.body.copyWith(color: InkPalette.mid),
                       ),
                     ),
                     Expanded(
                       child: Text(
                         block.items[i],
-                        style: TypeScale.body.copyWith(color: Ink.soft),
+                        style: TypeScale.body.copyWith(color: InkPalette.soft),
                       ),
                     ),
                   ],
@@ -561,19 +561,19 @@ class _BlockView extends StatelessWidget {
             children: [
               Eyebrow(block.label),
               const SizedBox(height: 8),
-              Text(block.text, style: TypeScale.body.copyWith(color: Ink.soft)),
+              Text(block.text, style: TypeScale.body.copyWith(color: InkPalette.soft)),
             ],
           ),
         );
       case 'warning':
         return Panel(
-          borderColor: Ink.warning,
+          borderColor: InkPalette.warning,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Eyebrow(block.label, color: Ink.warning),
+              Eyebrow(block.label, color: InkPalette.warning),
               const SizedBox(height: 8),
-              Text(block.text, style: TypeScale.body.copyWith(color: Ink.soft)),
+              Text(block.text, style: TypeScale.body.copyWith(color: InkPalette.soft)),
             ],
           ),
         );
@@ -582,8 +582,8 @@ class _BlockView extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Ink.voidBlack,
-            border: Border.all(color: Ink.rule),
+            color: InkPalette.voidBlack,
+            border: Border.all(color: InkPalette.rule),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -593,7 +593,7 @@ class _BlockView extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Text(
                     line,
-                    style: TypeScale.bodySmall.copyWith(color: Ink.soft),
+                    style: TypeScale.bodySmall.copyWith(color: InkPalette.soft),
                   ),
                 ),
             ],
@@ -605,7 +605,7 @@ class _BlockView extends StatelessWidget {
           child: Column(
             children: [
               for (var r = 0; r < block.rows.length; r++) ...[
-                if (r > 0) const Divider(height: 1, color: Ink.hairline),
+                if (r > 0) const Divider(height: 1, color: InkPalette.hairline),
                 Padding(
                   padding: const EdgeInsets.all(12),
                   child: Row(
@@ -616,7 +616,7 @@ class _BlockView extends StatelessWidget {
                         child: Text(
                           block.rows[r].isNotEmpty ? block.rows[r][0] : '',
                           style: TypeScale.body.copyWith(
-                            color: Ink.white,
+                            color: InkPalette.white,
                             fontWeight: FontWeight.bold,
                           ),
                         ),
@@ -626,7 +626,7 @@ class _BlockView extends StatelessWidget {
                         flex: 3,
                         child: Text(
                           block.rows[r].length > 1 ? block.rows[r][1] : '',
-                          style: TypeScale.body.copyWith(color: Ink.soft),
+                          style: TypeScale.body.copyWith(color: InkPalette.soft),
                         ),
                       ),
                     ],
@@ -639,7 +639,7 @@ class _BlockView extends StatelessWidget {
       default: // para
         return Text(
           block.text,
-          style: TypeScale.bodyLarge.copyWith(color: Ink.soft),
+          style: TypeScale.bodyLarge.copyWith(color: InkPalette.soft),
         );
     }
   }
@@ -703,7 +703,7 @@ class BriefHubScreen extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 'Brief complete. The next brief is unlocked.',
-                style: TypeScale.body.copyWith(color: Ink.soft),
+                style: TypeScale.body.copyWith(color: InkPalette.soft),
               ),
               const SizedBox(height: 14),
               StatRow(label: 'Questions from this brief', value: '$questions'),
@@ -794,7 +794,7 @@ class ChapterHubScreen extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 chapter.tagline,
-                style: TypeScale.body.copyWith(color: Ink.soft),
+                style: TypeScale.body.copyWith(color: InkPalette.soft),
               ),
               const SizedBox(height: 14),
               StatRow(
