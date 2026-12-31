@@ -1,5 +1,12 @@
 # Agent-0 Changelog
 
+## v2.1.0 (2026-12-31)
+
+Resolved minor bugs and known issues.
+
+- **Avatars updated** — twelve origami animals to choose from, in
+  Settings and on your Profile. The experience is elevated.
+
 ## v2.0.1 (2026-10-27)
 
 Resolved minor bugs and known issues.
