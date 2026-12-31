@@ -1,0 +1,143 @@
+# Stage B: debug-only CI. Signed release builds arrive at Stage E
+# with a workflow update; no secrets are read by this version.
+name: Agent-0 Flutter CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "flutter/**"
+      - ".github/workflows/flutter.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: flutter-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Flutter 3.50.3
+        uses: subosito/flutter-action@v2
+        with:
+          flutter-version: "3.50.3"
+          channel: stable
+          cache: true
+
+      # The Gradle wrapper jar is binary and is not committed;
+      # generate the wrapper with the pinned Gradle version.
+      - name: Set up Gradle 9.5.0
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.5.0"
+
+      # Must run before any Gradle invocation: pub get creates
+      # android/local.properties, which settings.gradle.kts reads.
+      - name: Install dependencies
+        working-directory: flutter
+        run: flutter pub get
+
+      - name: Generate Gradle wrapper
+        working-directory: flutter/android
+        run: gradle wrapper --gradle-version 9.5.0
+
+      - name: Analyze
+        working-directory: flutter
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+
+      - name: Test
+        working-directory: flutter
+        run: flutter test
+
+      # One split-per-abi build produces all three ABI APKs.
+      - name: Build split APKs (debug)
+        working-directory: flutter
+        run: flutter build apk --debug --split-per-abi
+
+      - name: Build universal APK (debug)
+        working-directory: flutter
+        run: flutter build apk --debug
+
+      # Zero-permission guarantee: the merged manifest must declare
+      # no android.permission.* entries at all. Fail loudly and list
+      # whatever was found so the cause is named, never guessed.
+      - name: Verify zero permissions in merged manifest
+        run: |
+          MANIFEST=$(find flutter/build/app/intermediates -path "*merged_manifests*debug*AndroidManifest.xml" | head -1)
+          if [ -z "$MANIFEST" ]; then
+            echo "::error::Merged debug manifest not found under flutter/build/app/intermediates"
+            find flutter/build/app/intermediates -name "AndroidManifest.xml" | head -20
+            exit 1
+          fi
+          echo "Merged manifest: $MANIFEST"
+          PERMS=$(grep -o 'android\.permission\.[A-Z_]*' "$MANIFEST" | sort -u || true)
+          if [ -n "$PERMS" ]; then
+            echo "::error::Permissions declared in merged manifest (must be zero):"
+            echo "$PERMS"
+            exit 1
+          fi
+          echo "Zero android.permission entries. Guarantee holds."
+
+      - name: Rename APKs to frozen names and checksum
+        run: |
+          cp flutter/build/app/outputs/flutter-apk/app-arm64-v8a-debug.apk Agent0-3.0.0-debug-arm64-v8a.apk
+          cp flutter/build/app/outputs/flutter-apk/app-armeabi-v7a-debug.apk Agent0-3.0.0-debug-armeabi-v7a.apk
+          cp flutter/build/app/outputs/flutter-apk/app-x86_64-debug.apk Agent0-3.0.0-debug-x86_64.apk
+          cp flutter/build/app/outputs/flutter-apk/app-debug.apk Agent0-3.0.0-debug-universal.apk
+          sha256sum Agent0-3.0.0-debug-*.apk > sha256sums-debug.txt
+          ls -lh Agent0-3.0.0-debug-*.apk
+          cat sha256sums-debug.txt
+
+      - name: Upload Agent0-3.0.0-debug-arm64-v8a.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: Agent0-3.0.0-debug-arm64-v8a
+          path: Agent0-3.0.0-debug-arm64-v8a.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Agent0-3.0.0-debug-armeabi-v7a.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: Agent0-3.0.0-debug-armeabi-v7a
+          path: Agent0-3.0.0-debug-armeabi-v7a.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Agent0-3.0.0-debug-x86_64.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: Agent0-3.0.0-debug-x86_64
+          path: Agent0-3.0.0-debug-x86_64.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload Agent0-3.0.0-debug-universal.apk
+        uses: actions/upload-artifact@v4
+        with:
+          name: Agent0-3.0.0-debug-universal
+          path: Agent0-3.0.0-debug-universal.apk
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Upload checksums
+        uses: actions/upload-artifact@v4
+        with:
+          name: Agent0-3.0.0-debug-sha256sums
+          path: sha256sums-debug.txt
+          if-no-files-found: error
+          retention-days: 14
