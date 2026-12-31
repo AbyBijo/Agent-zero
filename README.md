@@ -1,6 +1,6 @@
 # AGENT-0
 
-[![Version: 2.0.1](https://img.shields.io/badge/Version-2.0.1-black.svg)](CHANGELOG.md)
+[![Version: 2.1.0](https://img.shields.io/badge/Version-2.1.0-black.svg)](CHANGELOG.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 [![Platform: Android](https://img.shields.io/badge/Platform-Android-3DDC84.svg)](https://developer.android.com)
 [![Kotlin](https://img.shields.io/badge/Kotlin-2.2.21-7F52FF.svg)](https://kotlinlang.org)
@@ -24,6 +24,7 @@ certificate you actually earn.
 
 ## Contents
 
+- [What's new in 2.1](#whats-new-in-21)
 - [What's new in 2.0](#whats-new-in-20)
 - [Why Agent-0](#why-agent-0)
 - [At a glance](#at-a-glance)
@@ -40,6 +41,12 @@ certificate you actually earn.
 - [License and credits](#license-and-credits)
 
 ---
+
+## What's new in 2.1
+
+- **Avatars updated** — twelve origami animals to choose from, in Settings
+  and on your Profile. The experience is elevated.
+- Resolved minor bugs and known issues.
 
 ## What's new in 2.0
 
@@ -125,7 +132,7 @@ cover one corner of the problem. Agent-0 brings the discipline together:
 
 | | |
 |---|---|
-| **Version** | 2.0.1 (`versionCode` 4) |
+| **Version** | 2.1.0 (`versionCode` 5) |
 | **Platform** | Android 7.0+ (`minSdk` 24) |
 | **Language / UI** | Kotlin 2.2.21 · Jetpack Compose (BOM 2025.10.01) · Material 3 |
 | **Build** | Android Gradle Plugin 8.11.1 · Gradle 8.13 · JDK 17 |
@@ -254,8 +261,10 @@ browser — not Agent-0 — makes the request, and you choose where it goes.
 ### Option 1 — Download the release (recommended)
 
 1. Open the repository on GitHub.
-2. Go to **Releases** and download the latest `Agent-0 v2.0.0` APK.
-3. Install it on your device.
+2. Go to **Releases** and open the latest release.
+3. Download the APK for your phone — `app-arm64-v8a-release.apk` for most
+   phones (about 2 MB); `app-universal-release.apk` works on every phone.
+4. Install it on your device.
 
 This is the signed release build (`com.abybijo.agent0`). The `-debug`
 prerelease next to it is a developer build (`com.abybijo.agent0.debug`) —
@@ -265,7 +274,8 @@ end users should install the main release instead.
 
 1. Open the repository on GitHub.
 2. Go to **Actions → Build Agent-0 APK → Run workflow**.
-3. Download the `Agent-0-debug-apk` artifact and install it on your device.
+3. Download the debug artifact for your phone (for example
+   `Agent0-2.1.0-debug-arm64-v8a`) and install it on your device.
 
 This is the easiest route if you are building from a phone. The workflow is
 defined in [`.github/workflows/build.yml`](.github/workflows/build.yml).
