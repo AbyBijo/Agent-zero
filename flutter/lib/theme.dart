@@ -146,7 +146,7 @@ ThemeData buildAgent0Theme() {
       selectionColor: Ink.rule,
       selectionHandleColor: Ink.white,
     ),
-    inputDecorationTheme: const InputDecorationTheme(
+    inputDecorationTheme: const InputDecorationThemeData(
       filled: true,
       fillColor: Ink.panel,
       hintStyle: TextStyle(
