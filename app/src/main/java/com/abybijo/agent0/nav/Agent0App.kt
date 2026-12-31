@@ -23,6 +23,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavHostController
+import androidx.navigation.NavOptionsBuilder
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
@@ -107,8 +108,14 @@ private fun NavHostController.moveTourTo(route: String) {
 }
 
 /** Single-top navigate: a rapid double-tap cannot stack duplicates. */
-private fun NavHostController.navigateOnce(route: String) {
-    navigate(route) { launchSingleTop = true }
+private fun NavHostController.navigateOnce(
+    route: String,
+    builder: NavOptionsBuilder.() -> Unit = {}
+) {
+    navigate(route) {
+        launchSingleTop = true
+        builder()
+    }
 }
 
 /** "View profile" behaves like the Profile tab, not a new stack layer. */
