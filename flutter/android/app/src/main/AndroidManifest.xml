@@ -6,8 +6,17 @@
         In particular there is no android.permission.INTERNET, which means the
         app is structurally incapable of transmitting anything off-device.
         This is a deliberate, verifiable privacy guarantee — not a promise.
-        CI asserts the merged manifest stays at zero permissions.
+        CI asserts the merged manifest stays at zero system permissions.
+        The remove nodes below enforce it against library manifests:
+        if any dependency ever tries to merge in a network permission,
+        the merger strips it instead of silently granting it.
     -->
+    <uses-permission
+        android:name="android.permission.INTERNET"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.ACCESS_NETWORK_STATE"
+        tools:node="remove" />
 
     <application
         android:label="@string/app_name"
